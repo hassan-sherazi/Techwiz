@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback & Ratings - FurShield</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Feedback Page Specific Styles */
+        .feedback-hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('images/feedback-hero.jpg') no-repeat center center/cover;
+            padding: var(--spacing-xxl) 0;
+            color: var(--text-light);
+            text-align: center;
+        }
+        
+        .feedback-hero h1 {
+            font-size: var(--h1-size);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .feedback-hero p {
+            max-width: 600px;
+            margin: 0 auto var(--spacing-lg);
+        }
+        
+        .feedback-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+        
+        .feedback-section {
+            margin-bottom: var(--spacing-xxl);
+        }
+        
+        .feedback-section h2 {
+            font-size: var(--h2-size);
+            margin-bottom: var(--spacing-lg);
+            color: var(--primary-color);
+            position: relative;
+            padding-bottom: var(--spacing-sm);
+        }
+        
+        .feedback-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background-color: var(--primary-color);
+        }
+        
+        .feedback-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: var(--spacing-xl);
+        }
+        
+        .feedback-form-container {
+            background-color: var(--background-light);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .feedback-form {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+        
+        .form-group label {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            padding: var(--spacing-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-family: var(--font-family);
+            transition: var(--transition-fast);
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px var(--primary-light);
+            outline: none;
+        }
+        
+        .form-group textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+        
+        .rating-container {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .rating-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+        }
+        
+        .rating-group label {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .star-rating {
+            display: flex;
+            gap: var(--spacing-xs);
+        }
+        
+        .star-rating input {
+            display: none;
+        }
+        
+        .star-rating label {
+            cursor: pointer;
+            font-size: 24px;
+            color: var(--border-color);
+            transition: var(--transition-fast);
+        }
+        
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label {
+            color: var(--warning-color);
+        }
+        
+        .feedback-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+        
+        .feedback-card {
+            background-color: var(--background-light);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-normal);
+        }
+        
+        .feedback-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .feedback-user {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--border-radius-circle);
+            overflow: hidden;
+        }
+        
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .user-info h3 {
+            font-size: var(--h5-size);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .user-info span {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+        
+        .feedback-rating {
+            color: var(--warning-color);
+            font-size: 18px;
+        }
+        
+        .feedback-content {
+            margin-bottom: var(--spacing-md);
+            line-height: 1.6;
+        }
+        
+        .feedback-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: var(--small-size);
+        }
+        
+        .feedback-service {
+            display: inline-block;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background-color: var(--primary-light);
+            color: var(--text-light);
+            border-radius: var(--border-radius-sm);
+        }
+        
+        .feedback-actions {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+        
+        .feedback-actions button {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            transition: var(--transition-fast);
+        }
+        
+        .feedback-actions button:hover {
+            color: var(--primary-color);
+        }
+        
+        .feedback-actions button.liked {
+            color: var(--primary-color);
+        }
+        
+        .feedback-filters {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            flex-wrap: wrap;
+            gap: var(--spacing-md);
+        }
+        
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        
+        .filter-label {
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .filter-select {
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            background-color: var(--background-light);
+            font-family: var(--font-family);
+            cursor: pointer;
+        }
+        
+        .search-filter {
+            position: relative;
+            flex-grow: 1;
+            max-width: 300px;
+        }
+        
+        .search-filter input {
+            width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            padding-left: 40px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-family: var(--font-family);
+        }
+        
+        .search-filter i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        
+        .rating-summary {
+            background-color: var(--background-light);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-xl);
+            box-shadow: var(--shadow-md);
+            margin-bottom: var(--spacing-xl);
+        }
+        
+        .overall-rating {
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+        }
+        
+        .overall-rating h3 {
+            font-size: var(--h3-size);
+            margin-bottom: var(--spacing-xs);
+        }
+        
+        .overall-rating .rating-value {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .overall-rating .star-display {
+            color: var(--warning-color);
+            font-size: 24px;
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .overall-rating .rating-count {
+            color: var(--text-muted);
+        }
+        
+        .rating-breakdown {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .rating-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+        
+        .rating-label {
+            min-width: 100px;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+        
+        .rating-label .stars {
+            color: var(--warning-color);
+        }
+        
+        .rating-bar {
+            flex-grow: 1;
+            height: 8px;
+            background-color: var(--background-gray);
+            border-radius: var(--border-radius-sm);
+            overflow: hidden;
+        }
+        
+        .rating-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+        }
+        
+        .rating-percent {
+            min-width: 40px;
+            text-align: right;
+            color: var(--text-muted);
+            font-size: var(--small-size);
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-xl);
+        }
+        
+        .pagination button {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            background-color: var(--background-light);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        
+        .pagination button:hover {
+            background-color: var(--background-gray);
+        }
+        
+        .pagination button.active {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border-color: var(--primary-color);
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success-color);
+            color: var(--text-light);
+            padding: var(--spacing-md) var(--spacing-lg);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .notification i {
+            font-size: 20px;
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 992px) {
+            .feedback-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .feedback-filters {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-filter {
+                max-width: 100%;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <a href="index.html">FurShield</a>
+            </div>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#">Services <i class="fas fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="appointment-booking.html">Vet Appointments</a></li>
+                        <li><a href="health-records.html">Health Records</a></li>
+                        <li><a href="adoption.html">Adoption</a></li>
+                    </ul>
+                </li>
+                <li><a href="shop.html">Shop</a></li>
+                <li><a href="care-tips.html">Care Tips</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact</a></li>
+                <li><a href="feedback.html" class="active">Feedback</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="feedback-hero">
+        <div class="container">
+            <h1>Feedback & Ratings</h1>
+            <p>Your opinions help us improve. Share your experience with FurShield services.</p>
+        </div>
+    </section>
+
+    <!-- Feedback Content -->
+    <section class="feedback-container">
+        <div class="feedback-section">
+            <h2>Customer Feedback</h2>
+            <div class="feedback-grid">
+                <!-- Feedback Form -->
+                <div>
+                    <div class="feedback-form-container">
+                        <h3>Share Your Experience</h3>
+                        <form class="feedback-form" id="feedbackForm">
+                            <div class="rating-container">
+                                <div class="rating-group">
+                                    <label>Overall Experience</label>
+                                    <div class="star-rating" id="overallRating">
+                                        <input type="radio" id="overall5" name="overall" value="5">
+                                        <label for="overall5" class="fas fa-star"></label>
+                                        <input type="radio" id="overall4" name="overall" value="4">
+                                        <label for="overall4" class="fas fa-star"></label>
+                                        <input type="radio" id="overall3" name="overall" value="3">
+                                        <label for="overall3" class="fas fa-star"></label>
+                                        <input type="radio" id="overall2" name="overall" value="2">
+                                        <label for="overall2" class="fas fa-star"></label>
+                                        <input type="radio" id="overall1" name="overall" value="1">
+                                        <label for="overall1" class="fas fa-star"></label>
+                                    </div>
+                                </div>
+                                
+                                <div class="rating-group">
+                                    <label>Service Quality</label>
+                                    <div class="star-rating" id="serviceRating">
+                                        <input type="radio" id="service5" name="service" value="5">
+                                        <label for="service5" class="fas fa-star"></label>
+                                        <input type="radio" id="service4" name="service" value="4">
+                                        <label for="service4" class="fas fa-star"></label>
+                                        <input type="radio" id="service3" name="service" value="3">
+                                        <label for="service3" class="fas fa-star"></label>
+                                        <input type="radio" id="service2" name="service" value="2">
+                                        <label for="service2" class="fas fa-star"></label>
+                                        <input type="radio" id="service1" name="service" value="1">
+                                        <label for="service1" class="fas fa-star"></label>
+                                    </div>
+                                </div>
+                                
+                                <div class="rating-group">
+                                    <label>User Experience</label>
+                                    <div class="star-rating" id="uxRating">
+                                        <input type="radio" id="ux5" name="ux" value="5">
+                                        <label for="ux5" class="fas fa-star"></label>
+                                        <input type="radio" id="ux4" name="ux" value="4">
+                                        <label for="ux4" class="fas fa-star"></label>
+                                        <input type="radio" id="ux3" name="ux" value="3">
+                                        <label for="ux3" class="fas fa-star"></label>
+                                        <input type="radio" id="ux2" name="ux" value="2">
+                                        <label for="ux2" class="fas fa-star"></label>
+                                        <input type="radio" id="ux1" name="ux" value="1">
+                                        <label for="ux1" class="fas fa-star"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="service-type">Service Used</label>
+                                <select id="service-type" name="service-type">
+                                    <option value="">Select a service</option>
+                                    <option value="vet-appointment">Veterinary Appointment</option>
+                                    <option value="health-records">Health Records</option>
+                                    <option value="adoption">Adoption Services</option>
+                                    <option value="shop">Pet Shop</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="feedback-title">Title</label>
+                                <input type="text" id="feedback-title" name="feedback-title" placeholder="Summarize your experience">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="feedback-message">Your Feedback</label>
+                                <textarea id="feedback-message" name="feedback-message" placeholder="Share your experience in detail"></textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                        </form>
+                    </div>
+                    
+                    <div class="rating-summary">
+                        <div class="overall-rating">
+                            <h3>Overall Rating</h3>
+                            <div class="rating-value">4.7</div>
+                            <div class="star-display">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <div class="rating-count">Based on 1,248 reviews</div>
+                        </div>
+                        
+                        <div class="rating-breakdown">
+                            <div class="rating-item">
+                                <div class="rating-label">
+                                    <span>5</span>
+                                    <span class="stars"><i class="fas fa-star"></i></span>
+                                </div>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 75%;"></div>
+                                </div>
+                                <div class="rating-percent">75%</div>
+                            </div>
+                            
+                            <div class="rating-item">
+                                <div class="rating-label">
+                                    <span>4</span>
+                                    <span class="stars"><i class="fas fa-star"></i></span>
+                                </div>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 20%;"></div>
+                                </div>
+                                <div class="rating-percent">20%</div>
+                            </div>
+                            
+                            <div class="rating-item">
+                                <div class="rating-label">
+                                    <span>3</span>
+                                    <span class="stars"><i class="fas fa-star"></i></span>
+                                </div>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 3%;"></div>
+                                </div>
+                                <div class="rating-percent">3%</div>
+                            </div>
+                            
+                            <div class="rating-item">
+                                <div class="rating-label">
+                                    <span>2</span>
+                                    <span class="stars"><i class="fas fa-star"></i></span>
+                                </div>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 1%;"></div>
+                                </div>
+                                <div class="rating-percent">1%</div>
+                            </div>
+                            
+                            <div class="rating-item">
+                                <div class="rating-label">
+                                    <span>1</span>
+                                    <span class="stars"><i class="fas fa-star"></i></span>
+                                </div>
+                                <div class="rating-bar">
+                                    <div class="rating-fill" style="width: 1%;"></div>
+                                </div>
+                                <div class="rating-percent">1%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Feedback List -->
+                <div>
+                    <div class="feedback-filters">
+                        <div class="filter-group">
+                            <span class="filter-label">Filter by:</span>
+                            <select class="filter-select" id="serviceFilter">
+                                <option value="all">All Services</option>
+                                <option value="vet-appointment">Veterinary Appointment</option>
+                                <option value="health-records">Health Records</option>
+                                <option value="adoption">Adoption Services</option>
+                                <option value="shop">Pet Shop</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <select class="filter-select" id="ratingFilter">
+                                <option value="all">All Ratings</option>
+                                <option value="5">5 Stars</option>
+                                <option value="4">4 Stars</option>
+                                <option value="3">3 Stars</option>
+                                <option value="2">2 Stars</option>
+                                <option value="1">1 Star</option>
+                            </select>
+                        </div>
+                        <div class="search-filter">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search reviews..." id="searchReviews">
+                        </div>
+                    </div>
+                    
+                    <div class="feedback-list">
+                        <!-- Feedback Item 1 -->
+                        <div class="feedback-card">
+                            <div class="feedback-header">
+                                <div class="feedback-user">
+                                    <div class="user-avatar">
+                                        <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User Avatar">
+                                    </div>
+                                    <div class="user-info">
+                                        <h3>Sarah Johnson</h3>
+                                        <span>2 days ago</span>
+                                    </div>
+                                </div>
+                                <div class="feedback-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                            </div>
+                            <h4 class="feedback-title">Excellent Veterinary Service</h4>
+                            <p class="feedback-content">I had a great experience with the veterinary appointment service. The booking process was smooth, and the vet was very knowledgeable and caring. My dog felt comfortable throughout the examination. The follow-up was also excellent with detailed care instructions.</p>
+                            <div class="feedback-meta">
+                                <span class="feedback-service">Veterinary Appointment</span>
+                                <div class="feedback-actions">
+                                    <button class="helpful-btn">
+                                        <i class="far fa-thumbs-up"></i>
+                                        <span>Helpful (15)</span>
+                                    </button>
+                                    <button class="reply-btn">
+                                        <i class="far fa-comment"></i>
+                                        <span>Reply</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Feedback Item 2 -->
+                        <div class="feedback-card">
+                            <div class="feedback-header">
+                                <div class="feedback-user">
+                                    <div class="user-avatar">
+                                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Avatar">
+                                    </div>
+                                    <div class="user-info">
+                                        <h3>Michael Chen</h3>
+                                        <span>1 week ago</span>
+                                    </div>
+                                </div>
+                                <div class="feedback-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </div>
+                            <h4 class="feedback-title">Great Adoption Experience</h4>
+                            <p class="feedback-content">The adoption process was well-organized and thorough. I appreciated the care taken to ensure pets go to good homes. The only reason I'm not giving 5 stars is because the initial paperwork was a bit overwhelming. Otherwise, the staff was friendly and helpful throughout.</p>
+                            <div class="feedback-meta">
+                                <span class="feedback-service">Adoption Services</span>
+                                <div class="feedback-actions">
+                                    <button class="helpful-btn">
+                                        <i class="far fa-thumbs-up"></i>
+                                        <span>Helpful (8)</span>
+                                    </button>
+                                    <button class="reply-btn">
+                                        <i class="far fa-comment"></i>
+                                        <span>Reply</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Feedback Item 3 -->
+                        <div class="feedback-card">
+                            <div class="feedback-header">
+                                <div class="feedback-user">
+                                    <div class="user-avatar">
+                                        <img src="https://randomuser.me/api/portraits/women/28.jpg" alt="User Avatar">
+                                    </div>
+                                    <div class="user-info">
+                                        <h3>Emily Rodriguez</h3>
+                                        <span>2 weeks ago</span>
+                                    </div>
+                                </div>
+                                <div class="feedback-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                </div>
+                            </div>
+                            <h4 class="feedback-title">Convenient Health Records System</h4>
+                            <p class="feedback-content">The health records feature has made managing my pets' medical information so much easier. I love being able to access vaccination records and medication history in one place. The reminders for upcoming appointments and vaccinations are very helpful. The interface is intuitive and user-friendly.</p>
+                            <div class="feedback-meta">
+                                <span class="feedback-service">Health Records</span>
+                                <div class="feedback-actions">
+                                    <button class="helpful-btn liked">
+                                        <i class="fas fa-thumbs-up"></i>
+                                        <span>Helpful (23)</span>
+                                    </button>
+                                    <button class="reply-btn">
+                                        <i class="far fa-comment"></i>
+                                        <span>Reply</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Feedback Item 4 -->
+                        <div class="feedback-card">
+                            <div class="feedback-header">
+                                <div class="feedback-user">
+                                    <div class="user-avatar">
+                                        <img src="https://randomuser.me/api/portraits/men/22.jpg" alt="User Avatar">
+                                    </div>
+                                    <div class="user-info">
+                                        <h3>James Wilson</h3>
+                                        <span>3 weeks ago</span>
+                                    </div>
+                                </div>
+                                <div class="feedback-rating">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                            </div>
+                            <h4 class="feedback-title">Good Products, Slow Shipping</h4>
+                            <p class="feedback-content">The quality of the pet products I ordered was excellent, and the prices were reasonable. However, the shipping took longer than expected, and there was no tracking information provided. I hope this aspect of the service improves in the future.</p>
+                            <div class="feedback-meta">
+                                <span class="feedback-service">Pet Shop</span>
+                                <div class="feedback-actions">
+                                    <button class="helpful-btn">
+                                        <i class="far fa-thumbs-up"></i>
+                                        <span>Helpful (5)</span>
+                                    </button>
+                                    <button class="reply-btn">
+                                        <i class="far fa-comment"></i>
+                                        <span>Reply</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="pagination">
+                        <button><i class="fas fa-chevron-left"></i></button>
+                        <button class="active">1</button>
+                        <button>2</button>
+                        <button>3</button>
+                        <button>4</button>
+                        <button>5</button>
+                        <button><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span>Your feedback has been submitted successfully!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FurShield</h3>
+                    <p>Your one-stop platform for complete pet care, veterinary services, adoption, and more.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="shop.html">Shop</a></li>
+                        <li><a href="adoption.html">Adoption</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Services</h3>
+                    <ul>
+                        <li><a href="appointment-booking.html">Vet Appointments</a></li>
+                        <li><a href="health-records.html">Health Records</a></li>
+                        <li><a href="pet-profile.html">Pet Profiles</a></li>
+                        <li><a href="care-tips.html">Care Tips</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Pet Street, Animal City, AC 12345</p>
+                    <p><i class="fas fa-phone"></i> (123) 456-7890</p>
+                    <p><i class="fas fa-envelope"></i> info@furshield.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 FurShield. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Form submission
+            const feedbackForm = document.getElementById('feedbackForm');
+            const notification = document.getElementById('notification');
+            
+            feedbackForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // In a real application, you would validate the form and send the data to a server
+                // For this demo, we'll just show a success notification
+                feedbackForm.reset();
+                
+                // Reset star ratings
+                const starLabels = document.querySelectorAll('.star-rating label');
+                starLabels.forEach(label => {
+                    label.style.color = 'var(--border-color)';
+                });
+                
+                notification.classList.add('show');
+                
+                // Hide notification after 5 seconds
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 5000);
+            });
+            
+            // Helpful button functionality
+            const helpfulButtons = document.querySelectorAll('.helpful-btn');
+            
+            helpfulButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const icon = this.querySelector('i');
+                    const countSpan = this.querySelector('span');
+                    const currentCount = parseInt(countSpan.textContent.match(/\d+/)[0]);
+                    
+                    if (this.classList.contains('liked')) {
+                        // Unlike
+                        this.classList.remove('liked');
+                        icon.className = 'far fa-thumbs-up';
+                        countSpan.textContent = `Helpful (${currentCount - 1})`;
+                    } else {
+                        // Like
+                        this.classList.add('liked');
+                        icon.className = 'fas fa-thumbs-up';
+                        countSpan.textContent = `Helpful (${currentCount + 1})`;
+                    }
+                });
+            });
+            
+            // Pagination functionality
+            const paginationButtons = document.querySelectorAll('.pagination button');
+            
+            paginationButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    if (!this.classList.contains('active') && !this.querySelector('i')) {
+                        document.querySelector('.pagination button.active').classList.remove('active');
+                        this.classList.add('active');
+                        
+                        // In a real application, you would fetch and display the corresponding page of reviews
+                    }
+                });
+            });
+            
+            // Filter functionality
+            const serviceFilter = document.getElementById('serviceFilter');
+            const ratingFilter = document.getElementById('ratingFilter');
+            const searchInput = document.getElementById('searchReviews');
+            const feedbackCards = document.querySelectorAll('.feedback-card');
+            
+            function applyFilters() {
+                const serviceValue = serviceFilter.value;
+                const ratingValue = ratingFilter.value;
+                const searchValue = searchInput.value.toLowerCase();
+                
+                feedbackCards.forEach(card => {
+                    const serviceType = card.querySelector('.feedback-service').textContent.toLowerCase();
+                    const ratingCount = card.querySelectorAll('.feedback-rating .fas.fa-star').length;
+                    const cardText = card.textContent.toLowerCase();
+                    
+                    const serviceMatch = serviceValue === 'all' || serviceType.includes(serviceValue.toLowerCase());
+                    const ratingMatch = ratingValue === 'all' || ratingCount.toString() === ratingValue;
+                    const searchMatch = searchValue === '' || cardText.includes(searchValue);
+                    
+                    if (serviceMatch && ratingMatch && searchMatch) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+            
+            serviceFilter.addEventListener('change', applyFilters);
+            ratingFilter.addEventListener('change', applyFilters);
+            searchInput.addEventListener('input', applyFilters);
+        });
+    </script>
+</body>
+</html>

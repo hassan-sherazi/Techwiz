@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Care Tips - FurShield</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Care Tips Page Specific Styles */
+        .care-tips-hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1450778869180-41d0601e046e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') no-repeat center center/cover;
+            padding: var(--spacing-xxl) 0;
+            color: var(--text-light);
+            text-align: center;
+        }
+        
+        .care-tips-hero h1 {
+            font-size: var(--h1-size);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .care-tips-hero p {
+            max-width: 600px;
+            margin: 0 auto var(--spacing-lg);
+        }
+        
+        .care-tips-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--spacing-xl);
+        }
+        
+        .care-tips-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: var(--spacing-xl);
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+        
+        .care-tips-tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 3px solid transparent;
+            transition: var(--transition-normal);
+            white-space: nowrap;
+        }
+        
+        .care-tips-tab:hover {
+            color: var(--primary-color);
+        }
+        
+        .care-tips-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+        
+        .care-tips-content {
+            display: none;
+        }
+        
+        .care-tips-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+        }
+        
+        .tip-card {
+            background-color: var(--background-light);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-normal);
+        }
+        
+        .tip-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .tip-image {
+            height: 200px;
+            overflow: hidden;
+        }
+        
+        .tip-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition-normal);
+        }
+        
+        .tip-card:hover .tip-image img {
+            transform: scale(1.05);
+        }
+        
+        .tip-content {
+            padding: var(--spacing-lg);
+        }
+        
+        .tip-category {
+            display: inline-block;
+            padding: var(--spacing-xs) var(--spacing-sm);
+            background-color: var(--primary-light);
+            color: var(--text-light);
+            border-radius: var(--border-radius-sm);
+            font-size: var(--small-size);
+            margin-bottom: var(--spacing-sm);
+        }
+        
+        .tip-title {
+            font-size: var(--h4-size);
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-dark);
+        }
+        
+        .tip-excerpt {
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-md);
+        }
+        
+        .tip-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: var(--small-size);
+        }
+        
+        .tip-author {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .tip-author img {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--border-radius-circle);
+            object-fit: cover;
+        }
+        
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .chatbot-toggle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition-normal);
+        }
+        
+        .chatbot-toggle:hover {
+            background-color: var(--primary-dark);
+            transform: scale(1.05);
+        }
+        
+        .chatbot-toggle i {
+            font-size: 24px;
+        }
+        
+        .chatbot-panel {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 450px;
+            background-color: var(--background-light);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-xl);
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+        }
+        
+        .chatbot-panel.active {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+        
+        .chatbot-header {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            padding: var(--spacing-md) var(--spacing-lg);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .chatbot-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+        
+        .chatbot-title i {
+            font-size: 20px;
+        }
+        
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 18px;
+        }
+        
+        .chatbot-messages {
+            flex: 1;
+            padding: var(--spacing-md);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--border-radius-lg);
+        }
+        
+        .message.bot {
+            background-color: var(--background-gray);
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        
+        .message.user {
+            background-color: var(--primary-light);
+            color: var(--text-light);
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        
+        .chatbot-input {
+            display: flex;
+            padding: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
+        }
+        
+        .chatbot-input input {
+            flex: 1;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-family: var(--font-family);
+        }
+        
+        .chatbot-input button {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border: none;
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-sm) var(--spacing-md);
+            margin-left: var(--spacing-sm);
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+        
+        .chatbot-input button:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .care-tips-tab {
+                padding: var(--spacing-sm) var(--spacing-md);
+                font-size: var(--small-size);
+            }
+            
+            .tips-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .chatbot-panel {
+                width: 300px;
+                height: 400px;
+                bottom: 70px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chatbot-panel {
+                width: 280px;
+                right: 0;
+            }
+        }
+        
+        /* Animation already defined in animations.css */
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <a href="index.html">FurShield</a>
+            </div>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li class="dropdown">
+                    <a href="#">Services <i class="fas fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="appointment-booking.html">Vet Appointments</a></li>
+                        <li><a href="health-records.html">Health Records</a></li>
+                        <li><a href="adoption.html">Adoption</a></li>
+                    </ul>
+                </li>
+                <li><a href="shop.html">Shop</a></li>
+                <li><a href="care-tips.html" class="active">Care Tips</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="care-tips-hero">
+        <div class="container">
+            <h1>Pet Care Knowledge Base</h1>
+            <p>Expert advice, tips, and resources to help you provide the best care for your furry friends</p>
+        </div>
+    </section>
+
+    <!-- Care Tips Content -->
+    <section class="care-tips-container">
+        <!-- Tabs Navigation -->
+        <div class="care-tips-tabs">
+            <div class="care-tips-tab active" data-tab="feeding">Feeding</div>
+            <div class="care-tips-tab" data-tab="hygiene">Hygiene</div>
+            <div class="care-tips-tab" data-tab="exercise">Exercise</div>
+            <div class="care-tips-tab" data-tab="grooming">Grooming</div>
+            <div class="care-tips-tab" data-tab="health">Health</div>
+            <div class="care-tips-tab" data-tab="training">Training</div>
+        </div>
+
+        <!-- Feeding Content -->
+        <div class="care-tips-content active" id="feeding">
+            <div class="tips-grid">
+                <!-- Tip Card 1 -->
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1589924691995-400dc9ecc119?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Dog Food">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Dogs</span>
+                        <h3 class="tip-title">Choosing the Right Dog Food</h3>
+                        <p class="tip-excerpt">Learn how to select the best food for your dog based on age, breed, size, and activity level.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Author">
+                                <span>Dr. Sarah Johnson</span>
+                            </div>
+                            <span>5 min read</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tip Card 2 -->
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1604542031658-5799ca5d7936?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Cat Food">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Cats</span>
+                        <h3 class="tip-title">Feline Nutrition Essentials</h3>
+                        <p class="tip-excerpt">Discover the nutritional needs of cats and how to ensure they get a balanced diet.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Author">
+                                <span>Dr. Michael Chen</span>
+                            </div>
+                            <span>4 min read</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tip Card 3 -->
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1548767797-d8c844163c4c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Feeding Schedule">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">General</span>
+                        <h3 class="tip-title">Creating a Feeding Schedule</h3>
+                        <p class="tip-excerpt">Tips for establishing a consistent feeding routine that promotes good health and behavior.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Author">
+                                <span>Emma Rodriguez</span>
+                            </div>
+                            <span>3 min read</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tip Card 4 -->
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1568640347023-a616a30bc3bd?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Treats">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Nutrition</span>
+                        <h3 class="tip-title">Healthy Treats and Snacks</h3>
+                        <p class="tip-excerpt">Guide to choosing nutritious treats and avoiding harmful foods for your pets.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/men/22.jpg" alt="Author">
+                                <span>Dr. James Wilson</span>
+                            </div>
+                            <span>6 min read</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tip Card 5 -->
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Special Diets">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Special Needs</span>
+                        <h3 class="tip-title">Managing Special Dietary Needs</h3>
+                        <p class="tip-excerpt">How to care for pets with allergies, sensitivities, or medical conditions requiring special diets.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/women/28.jpg" alt="Author">
+                                <span>Dr. Lisa Thompson</span>
+                            </div>
+                            <span>7 min read</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tip Card 6 -->
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1591946614720-90a587da4a36?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Hydration">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Hydration</span>
+                        <h3 class="tip-title">Keeping Your Pet Hydrated</h3>
+                        <p class="tip-excerpt">The importance of water in your pet's diet and tips to ensure proper hydration.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/men/42.jpg" alt="Author">
+                                <span>Robert Garcia</span>
+                            </div>
+                            <span>4 min read</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hygiene Content -->
+        <div class="care-tips-content" id="hygiene">
+            <div class="tips-grid">
+                <!-- Hygiene Tip Cards would go here -->
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1583512603806-077998240c7a?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Dog Bath">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Dogs</span>
+                        <h3 class="tip-title">Bathing Your Dog Properly</h3>
+                        <p class="tip-excerpt">Learn the right techniques and frequency for bathing different dog breeds.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/women/12.jpg" alt="Author">
+                                <span>Amanda Foster</span>
+                            </div>
+                            <span>5 min read</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba" alt="Cat Grooming">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Cats</span>
+                        <h3 class="tip-title">Cat Self-Grooming: When to Help</h3>
+                        <p class="tip-excerpt">Understanding when your cat needs assistance with grooming and hygiene.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/men/67.jpg" alt="Author">
+                                <span>Dr. Thomas Lee</span>
+                            </div>
+                            <span>4 min read</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Exercise Content -->
+        <div class="care-tips-content" id="exercise">
+            <div class="tips-grid">
+                <!-- Exercise Tip Cards would go here -->
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1530281700549-e82e7bf110d6" alt="Dog Exercise">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Dogs</span>
+                        <h3 class="tip-title">Exercise Needs by Breed</h3>
+                        <p class="tip-excerpt">Different dog breeds have different exercise requirements. Find out what's right for your pet.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/men/52.jpg" alt="Author">
+                                <span>Mark Johnson</span>
+                            </div>
+                            <span>6 min read</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13" alt="Cat Play">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Cats</span>
+                        <h3 class="tip-title">Indoor Cat Enrichment</h3>
+                        <p class="tip-excerpt">Creative ways to keep your indoor cat active, engaged, and mentally stimulated.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/women/33.jpg" alt="Author">
+                                <span>Sophia Martinez</span>
+                            </div>
+                            <span>5 min read</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grooming Content -->
+        <div class="care-tips-content" id="grooming">
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Dog Brushing">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Dogs</span>
+                        <h3 class="tip-title">Brushing Techniques for Different Coats</h3>
+                        <p class="tip-excerpt">Learn the right brushing methods for short, medium, and long-haired dogs.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/women/22.jpg" alt="Author">
+                                <span>Jennifer Adams</span>
+                            </div>
+                            <span>5 min read</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Health Content -->
+        <div class="care-tips-content" id="health">
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1576201836106-db1758fd1c97?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Vet Check">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">General</span>
+                        <h3 class="tip-title">Regular Vet Check-ups</h3>
+                        <p class="tip-excerpt">Why routine veterinary visits are essential for your pet's long-term health.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/women/56.jpg" alt="Author">
+                                <span>Dr. Emily Watson</span>
+                            </div>
+                            <span>6 min read</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Training Content -->
+        <div class="care-tips-content" id="training">
+            <div class="tips-grid">
+                <div class="tip-card">
+                    <div class="tip-image">
+                        <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" alt="Dog Training">
+                    </div>
+                    <div class="tip-content">
+                        <span class="tip-category">Dogs</span>
+                        <h3 class="tip-title">Basic Obedience Training</h3>
+                        <p class="tip-excerpt">Essential commands every dog should know and how to teach them effectively.</p>
+                        <div class="tip-meta">
+                            <div class="tip-author">
+                                <img src="https://randomuser.me/api/portraits/men/77.jpg" alt="Author">
+                                <span>David Miller</span>
+                            </div>
+                            <span>8 min read</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Chatbot -->
+    <div class="chatbot-container">
+        <div class="chatbot-toggle">
+            <i class="fas fa-comment"></i>
+        </div>
+        <div class="chatbot-panel">
+            <div class="chatbot-header">
+                <div class="chatbot-title">
+                    <i class="fas fa-paw"></i>
+                    <h3>FurShield Assistant</h3>
+                </div>
+                <button class="chatbot-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="chatbot-messages">
+                <div class="message bot">
+                    Hello! I'm your FurShield pet care assistant. How can I help you today?
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" placeholder="Type your question here...">
+                <button><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>FurShield</h3>
+                    <p>Your one-stop platform for complete pet care, veterinary services, adoption, and more.</p>
+                    <div class="social-icons">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="shop.html">Shop</a></li>
+                        <li><a href="adoption.html">Adoption</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Services</h3>
+                    <ul>
+                        <li><a href="appointment-booking.html">Vet Appointments</a></li>
+                        <li><a href="health-records.html">Health Records</a></li>
+                        <li><a href="pet-profile.html">Pet Profiles</a></li>
+                        <li><a href="care-tips.html">Care Tips</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-map-marker-alt"></i> 123 Pet Street, Animal City, AC 12345</p>
+                    <p><i class="fas fa-phone"></i> (123) 456-7890</p>
+                    <p><i class="fas fa-envelope"></i> info@furshield.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 FurShield. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab functionality
+            const tabs = document.querySelectorAll('.care-tips-tab');
+            const contents = document.querySelectorAll('.care-tips-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+                    
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    contents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab and corresponding content
+                    tab.classList.add('active');
+                    document.getElementById(target).classList.add('active');
+                });
+            });
+            
+            // Chatbot functionality
+            const chatbotToggle = document.querySelector('.chatbot-toggle');
+            const chatbotPanel = document.querySelector('.chatbot-panel');
+            const chatbotClose = document.querySelector('.chatbot-close');
+            const chatbotInput = document.querySelector('.chatbot-input input');
+            const chatbotSend = document.querySelector('.chatbot-input button');
+            const chatbotMessages = document.querySelector('.chatbot-messages');
+            
+            chatbotToggle.addEventListener('click', () => {
+                chatbotPanel.classList.toggle('active');
+            });
+            
+            chatbotClose.addEventListener('click', () => {
+                chatbotPanel.classList.remove('active');
+            });
+            
+            function sendMessage() {
+                const message = chatbotInput.value.trim();
+                if (message === '') return;
+                
+                // Add user message
+                const userMessage = document.createElement('div');
+                userMessage.className = 'message user';
+                userMessage.textContent = message;
+                chatbotMessages.appendChild(userMessage);
+                
+                // Clear input
+                chatbotInput.value = '';
+                
+                // Scroll to bottom
+                chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+                
+                // Simulate bot response after a short delay
+                setTimeout(() => {
+                    const botMessage = document.createElement('div');
+                    botMessage.className = 'message bot';
+                    
+                    // Simple response logic (would be replaced with actual AI in a real implementation)
+                    if (message.toLowerCase().includes('food') || message.toLowerCase().includes('feeding')) {
+                        botMessage.textContent = 'For pet feeding advice, check out our Feeding tab! We have articles on proper nutrition for different pets.';
+                    } else if (message.toLowerCase().includes('bath') || message.toLowerCase().includes('clean')) {
+                        botMessage.textContent = 'Regular bathing is important for your pet\'s hygiene. The frequency depends on the breed and activity level. Check our Hygiene tab for detailed guides!';
+                    } else if (message.toLowerCase().includes('exercise') || message.toLowerCase().includes('play')) {
+                        botMessage.textContent = 'Exercise is crucial for your pet\'s physical and mental health. Our Exercise tab has breed-specific recommendations.';
+                    } else {
+                        botMessage.textContent = 'Thank you for your question! Our care experts will review it and we\'ll update our knowledge base with relevant information soon.';
+                    }
+                    
+                    chatbotMessages.appendChild(botMessage);
+                    chatbotMessages.scrollTop = chatbotMessages.scrollHeight;
+                }, 1000);
+            }
+            
+            chatbotSend.addEventListener('click', sendMessage);
+            
+            chatbotInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

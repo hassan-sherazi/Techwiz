@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Profile - FurShield</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Pet Profile Specific Styles */
+        .profile-container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+            padding-top: 80px;
+            background-color: var(--background-light);
+        }
+
+        .profile-sidebar {
+            width: 300px;
+            background-color: var(--background-white);
+            border-right: 1px solid var(--border-color);
+            padding: var(--spacing-lg);
+            position: fixed;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        .pet-avatar-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto var(--spacing-lg);
+        }
+
+        .pet-avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: var(--border-radius-circle);
+            object-fit: cover;
+            border: 4px solid var(--primary-color);
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition-normal);
+        }
+
+        .avatar-edit-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .avatar-edit-btn:hover {
+            background-color: var(--primary-color-dark);
+            transform: scale(1.1);
+        }
+
+        .pet-info-sidebar {
+            text-align: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .pet-name-sidebar {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0 0 var(--spacing-xs);
+        }
+
+        .pet-breed-sidebar {
+            color: var(--text-muted);
+            margin: 0 0 var(--spacing-md);
+        }
+
+        .pet-tags {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: var(--spacing-xs);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .pet-tag {
+            background-color: var(--primary-color-light);
+            color: var(--primary-color-dark);
+            padding: 4px 10px;
+            border-radius: var(--border-radius-pill);
+            font-size: var(--small-size);
+            font-weight: 500;
+        }
+
+        .pet-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .pet-stat {
+            text-align: center;
+            padding: var(--spacing-sm);
+            background-color: var(--background-light);
+            border-radius: var(--border-radius-md);
+        }
+
+        .pet-stat-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .pet-stat-label {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .sidebar-actions {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .sidebar-action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--border-radius-md);
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-weight: 500;
+        }
+
+        .sidebar-action-btn i {
+            margin-right: var(--spacing-sm);
+        }
+
+        .sidebar-action-btn:hover {
+            background-color: var(--background-dark);
+            color: var(--text-light);
+        }
+
+        .sidebar-action-btn.primary {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .sidebar-action-btn.primary:hover {
+            background-color: var(--primary-color-dark);
+        }
+
+        .sidebar-action-btn.danger {
+            background-color: var(--danger-color-light);
+            color: var(--danger-color);
+        }
+
+        .sidebar-action-btn.danger:hover {
+            background-color: var(--danger-color);
+            color: var(--text-light);
+        }
+
+        .profile-main {
+            flex: 1;
+            margin-left: 300px;
+            padding: var(--spacing-lg);
+        }
+
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .profile-title h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .profile-title p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        .profile-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .profile-tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            transition: all var(--transition-fast);
+        }
+
+        .profile-tab:hover {
+            color: var(--text-dark);
+        }
+
+        .profile-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Details Tab */
+        .details-form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-lg);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+            color: var(--text-dark);
+            transition: all var(--transition-fast);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(139, 90, 43, 0.2);
+            outline: none;
+        }
+
+        textarea.form-control {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            grid-column: span 2;
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+            margin-top: var(--spacing-md);
+        }
+
+        /* Gallery Tab */
+        .gallery-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .gallery-item {
+            position: relative;
+            height: 200px;
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .gallery-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-normal);
+        }
+
+        .gallery-item:hover .gallery-image {
+            transform: scale(1.05);
+        }
+
+        .gallery-actions {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            opacity: 0;
+            transition: opacity var(--transition-fast);
+        }
+
+        .gallery-item:hover .gallery-actions {
+            opacity: 1;
+        }
+
+        .gallery-action-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--background-white);
+            color: var(--text-dark);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .gallery-action-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .gallery-upload {
+            height: 200px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .gallery-upload:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(139, 90, 43, 0.05);
+        }
+
+        .gallery-upload i {
+            font-size: 2rem;
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .gallery-upload p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: var(--small-size);
+        }
+
+        /* Medical History Tab */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 15px;
+            height: 100%;
+            width: 2px;
+            background-color: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .timeline-icon.vaccination {
+            background-color: var(--success-color);
+        }
+
+        .timeline-icon.checkup {
+            background-color: var(--primary-color);
+        }
+
+        .timeline-icon.treatment {
+            background-color: var(--warning-color);
+        }
+
+        .timeline-icon.surgery {
+            background-color: var(--danger-color);
+        }
+
+        .timeline-content {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-md);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .timeline-content:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .timeline-title {
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .timeline-date {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .timeline-details {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .timeline-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .timeline-attachment {
+            display: flex;
+            align-items: center;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .timeline-attachment i {
+            margin-right: 4px;
+        }
+
+        /* Responsive styles */
+        @media (max-width: 992px) {
+            .details-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .profile-container {
+                flex-direction: column;
+            }
+
+            .profile-sidebar {
+                width: 100%;
+                position: relative;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                padding-bottom: var(--spacing-lg);
+            }
+
+            .profile-main {
+                margin-left: 0;
+            }
+
+            .pet-avatar-container {
+                width: 150px;
+                height: 150px;
+            }
+
+            .pet-stats {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .sidebar-actions {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .profile-tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: var(--spacing-xs);
+            }
+
+            .profile-tab {
+                padding: var(--spacing-sm) var(--spacing-md);
+            }
+
+            .pet-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .gallery-container {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+
+            .gallery-item {
+                height: 150px;
+            }
+        }
+
+        /* Image Viewer Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            animation: zoomIn 0.3s ease;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--background-white);
+            color: var(--text-dark);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background-color: var(--danger-color);
+            color: var(--text-light);
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--background-white);
+            color: var(--text-dark);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-nav:hover {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .modal-prev {
+            left: -60px;
+        }
+
+        .modal-next {
+            right: -60px;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="navbar-logo">FurShield</a>
+            <div class="navbar-menu">
+                <a href="index.html" class="navbar-link">Home</a>
+                <a href="dashboard-owner.html" class="navbar-link">Dashboard</a>
+                <a href="pet-profile.html" class="navbar-link active">Pet Profiles</a>
+                <a href="health-records.html" class="navbar-link">Health Records</a>
+                <a href="appointments.html" class="navbar-link">Appointments</a>
+                <a href="shop.html" class="navbar-link">Shop</a>
+                <a href="care-tips.html" class="navbar-link">Care Tips</a>
+            </div>
+            <div class="navbar-actions">
+                <div class="dropdown">
+                    <button class="btn btn-outline dropdown-toggle">
+                        <img src="https://via.placeholder.com/30" alt="User Avatar" class="avatar-xs">
+                        <span>John Doe</span>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a href="settings.html" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="index.html" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+                <button class="navbar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Pet Profile Content -->
+    <div class="profile-container">
+        <!-- Sidebar with Pet Info -->
+        <aside class="profile-sidebar">
+            <div class="pet-avatar-container">
+                <img src="https://via.placeholder.com/200" alt="Buddy" class="pet-avatar">
+                <button class="avatar-edit-btn">
+                    <i class="fas fa-camera"></i>
+                </button>
+            </div>
+            
+            <div class="pet-info-sidebar">
+                <h2 class="pet-name-sidebar">Buddy</h2>
+                <p class="pet-breed-sidebar">Golden Retriever</p>
+                
+                <div class="pet-tags">
+                    <span class="pet-tag">Friendly</span>
+                    <span class="pet-tag">Active</span>
+                    <span class="pet-tag">Trained</span>
+                </div>
+                
+                <div class="pet-stats">
+                    <div class="pet-stat">
+                        <p class="pet-stat-value">3y 2m</p>
+                        <p class="pet-stat-label">Age</p>
+                    </div>
+                    <div class="pet-stat">
+                        <p class="pet-stat-value">28 kg</p>
+                        <p class="pet-stat-label">Weight</p>
+                    </div>
+                    <div class="pet-stat">
+                        <p class="pet-stat-value">Male</p>
+                        <p class="pet-stat-label">Gender</p>
+                    </div>
+                    <div class="pet-stat">
+                        <p class="pet-stat-value">Yes</p>
+                        <p class="pet-stat-label">Neutered</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar-actions">
+                <button class="sidebar-action-btn primary">
+                    <i class="fas fa-stethoscope"></i> Book Vet Visit
+                </button>
+                <button class="sidebar-action-btn">
+                    <i class="fas fa-print"></i> Print Profile
+                </button>
+                <button class="sidebar-action-btn">
+                    <i class="fas fa-share-alt"></i> Share Profile
+                </button>
+                <button class="sidebar-action-btn danger">
+                    <i class="fas fa-exclamation-triangle"></i> Report Lost
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="profile-main">
+            <div class="profile-header">
+                <div class="profile-title">
+                    <h1>Buddy's Profile</h1>
+                    <p>Manage your pet's information and records</p>
+                </div>
+                <div class="profile-actions">
+                    <button class="btn btn-outline">
+                        <i class="fas fa-history"></i> History
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Profile Tabs -->
+            <div class="profile-tabs">
+                <div class="profile-tab active" data-tab="details">Details</div>
+                <div class="profile-tab" data-tab="gallery">Photo Gallery</div>
+                <div class="profile-tab" data-tab="medical">Medical History</div>
+                <div class="profile-tab" data-tab="diet">Diet & Nutrition</div>
+                <div class="profile-tab" data-tab="activities">Activities</div>
+            </div>
+            
+            <!-- Tab Contents -->
+            
+            <!-- Details Tab -->
+            <div class="tab-content active" id="details">
+                <form class="details-form">
+                    <div class="form-group">
+                        <label class="form-label">Pet Name</label>
+                        <input type="text" class="form-control" value="Buddy">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Species</label>
+                        <select class="form-control">
+                            <option>Dog</option>
+                            <option>Cat</option>
+                            <option>Bird</option>
+                            <option>Small Animal</option>
+                            <option>Reptile</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Breed</label>
+                        <input type="text" class="form-control" value="Golden Retriever">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Date of Birth</label>
+                        <input type="date" class="form-control" value="2020-05-15">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Gender</label>
+                        <select class="form-control">
+                            <option>Male</option>
+                            <option>Female</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Weight (kg)</label>
+                        <input type="number" class="form-control" value="28">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Color</label>
+                        <input type="text" class="form-control" value="Golden">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Microchip Number</label>
+                        <input type="text" class="form-control" value="985121054367890">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Neutered/Spayed</label>
+                        <select class="form-control">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Insurance</label>
+                        <input type="text" class="form-control" value="PetCare Plus - Policy #PC789456">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Personality Traits</label>
+                        <input type="text" class="form-control" value="Friendly, Active, Trained">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Allergies</label>
+                        <input type="text" class="form-control" value="Chicken, Wheat">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Special Needs</label>
+                        <textarea class="form-control">None</textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control">Buddy loves playing fetch and swimming. He's very good with children and other dogs.</textarea>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline">Cancel</button>
+                        <button type="button" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Gallery Tab -->
+            <div class="tab-content" id="gallery">
+                <div class="gallery-container">
+                    <!-- Upload New Image -->
+                    <div class="gallery-upload">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Upload New Photo</p>
+                    </div>
+                    
+                    <!-- Gallery Item 1 -->
+                    <div class="gallery-item">
+                        <img src="https://via.placeholder.com/300" alt="Buddy at the park" class="gallery-image">
+                        <div class="gallery-actions">
+                            <button class="gallery-action-btn view-image" data-image="https://via.placeholder.com/800">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="gallery-action-btn">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 2 -->
+                    <div class="gallery-item">
+                        <img src="https://via.placeholder.com/300" alt="Buddy playing fetch" class="gallery-image">
+                        <div class="gallery-actions">
+                            <button class="gallery-action-btn view-image" data-image="https://via.placeholder.com/800">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="gallery-action-btn">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 3 -->
+                    <div class="gallery-item">
+                        <img src="https://via.placeholder.com/300" alt="Buddy at the beach" class="gallery-image">
+                        <div class="gallery-actions">
+                            <button class="gallery-action-btn view-image" data-image="https://via.placeholder.com/800">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="gallery-action-btn">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 4 -->
+                    <div class="gallery-item">
+                        <img src="https://via.placeholder.com/300" alt="Buddy sleeping" class="gallery-image">
+                        <div class="gallery-actions">
+                            <button class="gallery-action-btn view-image" data-image="https://via.placeholder.com/800">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="gallery-action-btn">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Gallery Item 5 -->
+                    <div class="gallery-item">
+                        <img src="https://via.placeholder.com/300" alt="Buddy with family" class="gallery-image">
+                        <div class="gallery-actions">
+                            <button class="gallery-action-btn view-image" data-image="https://via.placeholder.com/800">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="gallery-action-btn">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Medical History Tab -->
+            <div class="tab-content" id="medical">
+                <div class="timeline">
+                    <!-- Timeline Item 1 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon vaccination">
+                            <i class="fas fa-syringe"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Annual Vaccinations</h3>
+                                <span class="timeline-date">May 15, 2023</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Received annual vaccinations including DHPP, Rabies, and Bordetella. All vaccines administered without complications.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. Sarah Johnson, Central Pet Clinic</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Certificate
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 2 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon checkup">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Routine Checkup</h3>
+                                <span class="timeline-date">February 3, 2023</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Regular health examination. Weight: 27.5kg. Heart and lung sounds normal. Coat in good condition. Dental health good.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. Michael Chen, Central Pet Clinic</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Report
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 3 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon treatment">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Ear Infection Treatment</h3>
+                                <span class="timeline-date">November 12, 2022</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Diagnosed with mild ear infection in right ear. Prescribed Otibiotic Ointment, 2 drops twice daily for 7 days. Follow-up scheduled for November 19.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. Sarah Johnson, Central Pet Clinic</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Prescription
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 4 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon surgery">
+                            <i class="fas fa-cut"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Neutering Procedure</h3>
+                                <span class="timeline-date">August 5, 2021</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Routine neutering surgery performed. Procedure went well with no complications. Post-operative care instructions provided. Recovery period: 7-10 days.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. James Wilson, Animal Surgical Center</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Surgery Report
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 5 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon vaccination">
+                            <i class="fas fa-syringe"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Puppy Vaccinations</h3>
+                                <span class="timeline-date">July 15, 2020</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Initial puppy vaccination series completed. Includes DHPP, Rabies, Bordetella, and Leptospirosis. Microchip implanted.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. Sarah Johnson, Central Pet Clinic</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Certificate
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Diet & Nutrition Tab -->
+            <div class="tab-content" id="diet">
+                <h3>Diet & Nutrition content will be available soon!</h3>
+            </div>
+            
+            <!-- Activities Tab -->
+            <div class="tab-content" id="activities">
+                <h3>Activities content will be available soon!</h3>
+            </div>
+        </main>
+    </div>
+
+    <!-- Image Viewer Modal -->
+    <div class="modal" id="imageModal">
+        <div class="modal-content">
+            <img src="" alt="Pet Image" class="modal-image" id="modalImage">
+            <button class="modal-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <button class="modal-nav modal-prev">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="modal-nav modal-next">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification Component -->
+    <div class="notification" id="notification">
+        <div class="notification-content">
+            <i class="notification-icon"></i>
+            <div class="notification-message"></div>
+        </div>
+        <button class="notification-close">&times;</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tab switching functionality
+            const tabs = document.querySelectorAll('.profile-tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remove active class from all tabs and contents
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to current tab and content
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Image gallery viewer
+            const viewButtons = document.querySelectorAll('.view-image');
+            const modal = document.getElementById('imageModal');
+            const modalImage = document.getElementById('modalImage');
+            const modalClose = document.querySelector('.modal-close');
+            const modalPrev = document.querySelector('.modal-prev');
+            const modalNext = document.querySelector('.modal-next');
+            
+            let currentImageIndex = 0;
+            const galleryImages = Array.from(document.querySelectorAll('.gallery-image'));
+            
+            viewButtons.forEach((btn, index) => {
+                btn.addEventListener('click', function() {
+                    const imageUrl = this.getAttribute('data-image');
+                    modalImage.src = imageUrl;
+                    modal.classList.add('active');
+                    currentImageIndex = index;
+                });
+            });
+            
+            modalClose.addEventListener('click', function() {
+                modal.classList.remove('active');
+            });
+            
+            modalPrev.addEventListener('click', function() {
+                currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+                modalImage.src = viewButtons[currentImageIndex].getAttribute('data-image');
+            });
+            
+            modalNext.addEventListener('click', function() {
+                currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+                modalImage.src = viewButtons[currentImageIndex].getAttribute('data-image');
+            });
+            
+            // Close modal on outside click
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+            
+            // Avatar edit button
+            const avatarEditBtn = document.querySelector('.avatar-edit-btn');
+            avatarEditBtn.addEventListener('click', function() {
+                showNotification('Profile photo upload feature will be available soon!', 'info');
+            });
+            
+            // Gallery upload
+            const galleryUpload = document.querySelector('.gallery-upload');
+            galleryUpload.addEventListener('click', function() {
+                showNotification('Photo upload feature will be available soon!', 'info');
+            });
+            
+            // Delete photo buttons
+            const deleteButtons = document.querySelectorAll('.gallery-action-btn:not(.view-image)');
+            deleteButtons.forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const galleryItem = this.closest('.gallery-item');
+                    showNotification('Photo delete feature will be available soon!', 'info');
+                });
+            });
+            
+            // Timeline attachment links
+            const attachmentLinks = document.querySelectorAll('.timeline-attachment');
+            attachmentLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    showNotification('Document viewer will be available soon!', 'info');
+                });
+            });
+            
+            // Form save button
+            const saveButton = document.querySelector('.btn-primary');
+            saveButton.addEventListener('click', function() {
+                showNotification('Changes saved successfully!', 'success');
+            });
+            
+            // Sidebar action buttons
+            const sidebarButtons = document.querySelectorAll('.sidebar-action-btn');
+            sidebarButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const buttonText = this.textContent.trim();
+                    showNotification(`${buttonText} feature will be available soon!`, 'info');
+                });
+            });
+            
+            // Add animations
+            document.querySelector('.pet-avatar-container').classList.add('fade-in');
+            document.querySelector('.pet-info-sidebar').classList.add('fade-in');
+            document.querySelector('.pet-info-sidebar').style.animationDelay = '0.2s';
+            
+            const statItems = document.querySelectorAll('.pet-stat');
+            statItems.forEach((item, index) => {
+                item.classList.add('fade-in');
+                item.style.animationDelay = `${index * 0.1 + 0.3}s`;
+            });
+            
+            const sidebarActionBtns = document.querySelectorAll('.sidebar-action-btn');
+            sidebarActionBtns.forEach((btn, index) => {
+                btn.classList.add('fade-in-up');
+                btn.style.animationDelay = `${index * 0.1 + 0.5}s`;
+            });
+            
+            const formGroups = document.querySelectorAll('.form-group');
+            formGroups.forEach((group, index) => {
+                group.classList.add('fade-in');
+                group.style.animationDelay = `${index * 0.05 + 0.2}s`;
+            });
+            
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            timelineItems.forEach((item, index) => {
+                item.classList.add('fade-in-right');
+                item.style.animationDelay = `${index * 0.1 + 0.2}s`;
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pet Owner Dashboard - FurShield</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Dashboard Specific Styles */
+        .dashboard-container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+            padding-top: 80px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: var(--background-dark);
+            color: var(--text-light);
+            padding: var(--spacing-lg);
+            position: fixed;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            transition: all var(--transition-normal);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md) 0;
+            margin-bottom: var(--spacing-lg);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        .sidebar-close {
+            display: none;
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--border-radius-circle);
+            object-fit: cover;
+            margin-right: var(--spacing-md);
+            border: 2px solid var(--primary-color);
+        }
+
+        .user-info h4 {
+            margin: 0;
+            color: var(--text-light);
+        }
+
+        .user-info p {
+            margin: 0;
+            font-size: var(--small-size);
+            color: var(--text-muted-light);
+        }
+
+        .nav-menu-dashboard {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .nav-item-dashboard {
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .nav-link-dashboard {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-sm) var(--spacing-md);
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: var(--border-radius-md);
+            transition: all var(--transition-fast);
+        }
+
+        .nav-link-dashboard:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link-dashboard.active {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .nav-link-dashboard i {
+            margin-right: var(--spacing-md);
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: var(--spacing-lg);
+            background-color: var(--background-light);
+            transition: all var(--transition-normal);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .menu-toggle-dashboard {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-dark);
+        }
+
+        .dashboard-title h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .dashboard-title p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .stat-card {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--primary-color-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: var(--spacing-md);
+        }
+
+        .stat-icon i {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .stat-info h3 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .stat-info p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: var(--small-size);
+        }
+
+        .dashboard-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .dashboard-card {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .dashboard-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .dashboard-card-header h2 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .dashboard-card-header .card-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .card-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color var(--transition-fast);
+        }
+
+        .card-action-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .pet-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .pet-card {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+            position: relative;
+        }
+
+        .pet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .pet-card-image {
+            height: 150px;
+            overflow: hidden;
+        }
+
+        .pet-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-normal);
+        }
+
+        .pet-card:hover .pet-card-image img {
+            transform: scale(1.05);
+        }
+
+        .pet-card-content {
+            padding: var(--spacing-md);
+        }
+
+        .pet-card-content h3 {
+            margin: 0 0 var(--spacing-xs);
+            font-size: 1.1rem;
+        }
+
+        .pet-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-xs);
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .pet-info i {
+            margin-right: var(--spacing-xs);
+            width: 16px;
+        }
+
+        .pet-card-actions {
+            padding: var(--spacing-sm);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .pet-action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color var(--transition-fast);
+            font-size: var(--small-size);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .pet-action-btn i {
+            margin-bottom: var(--spacing-xs);
+            font-size: 1rem;
+        }
+
+        .pet-action-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .add-pet-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: var(--spacing-lg);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .add-pet-card:hover {
+            border-color: var(--primary-color);
+            background-color: var(--primary-color-light);
+        }
+
+        .add-pet-card i {
+            font-size: 2rem;
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .add-pet-card p {
+            margin: 0;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .appointments-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-md);
+        }
+
+        .appointment-item {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-md);
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .appointment-item:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .appointment-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--primary-color-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: var(--spacing-md);
+        }
+
+        .appointment-icon i {
+            color: var(--primary-color);
+        }
+
+        .appointment-info {
+            flex: 1;
+        }
+
+        .appointment-info h4 {
+            margin: 0 0 var(--spacing-xs);
+            font-size: 1rem;
+        }
+
+        .appointment-info p {
+            margin: 0;
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .appointment-status {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--border-radius-sm);
+            font-size: var(--small-size);
+            font-weight: 500;
+        }
+
+        .status-upcoming {
+            background-color: var(--primary-color-light);
+            color: var(--primary-color);
+        }
+
+        .status-completed {
+            background-color: var(--success-color-light);
+            color: var(--success-color);
+        }
+
+        .status-cancelled {
+            background-color: var(--danger-color-light);
+            color: var(--danger-color);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 300px;
+        }
+
+        .health-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: var(--spacing-lg);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 2px;
+            height: 100%;
+            background-color: var(--border-color);
+        }
+
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -36px;
+            top: 0;
+            width: 14px;
+            height: 14px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--primary-color);
+        }
+
+        .timeline-item:last-child::before {
+            height: 0;
+        }
+
+        .timeline-date {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .timeline-content {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .timeline-content h4 {
+            margin: 0 0 var(--spacing-xs);
+            font-size: 1rem;
+        }
+
+        .timeline-content p {
+            margin: 0;
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .reminder-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-sm);
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .reminder-checkbox {
+            margin-right: var(--spacing-sm);
+        }
+
+        .reminder-text {
+            flex: 1;
+            font-size: var(--small-size);
+        }
+
+        .reminder-date {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .completed .reminder-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        /* Responsive styles */
+        @media (max-width: 992px) {
+            .dashboard-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                box-shadow: var(--shadow-lg);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .sidebar-close {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle-dashboard {
+                display: block;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pet-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="index.html" class="sidebar-logo">FurShield</a>
+            <button class="sidebar-close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="user-profile">
+            <img src="https://via.placeholder.com/50" alt="User Avatar" class="user-avatar">
+            <div class="user-info">
+                <h4>John Doe</h4>
+                <p>Pet Owner</p>
+            </div>
+        </div>
+        
+        <ul class="nav-menu-dashboard">
+            <li class="nav-item-dashboard">
+                <a href="dashboard-owner.html" class="nav-link-dashboard active">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item-dashboard">
+                <a href="pet-profile.html" class="nav-link-dashboard">
+                    <i class="fas fa-paw"></i> My Pets
+                </a>
+            </li>
+            <li class="nav-item-dashboard">
+                <a href="health-records.html" class="nav-link-dashboard">
+                    <i class="fas fa-heartbeat"></i> Health Records
+                </a>
+            </li>
+            <li class="nav-item-dashboard">
+                <a href="appointments.html" class="nav-link-dashboard">
+                    <i class="fas fa-calendar-alt"></i> Appointments
+                </a>
+            </li>
+            <li class="nav-item-dashboard">
+                <a href="shop.html" class="nav-link-dashboard">
+                    <i class="fas fa-shopping-cart"></i> Shop
+                </a>
+            </li>
+            <li class="nav-item-dashboard">
+                <a href="care-tips.html" class="nav-link-dashboard">
+                    <i class="fas fa-book"></i> Care Tips
+                </a>
+            </li>
+            <li class="nav-item-dashboard">
+                <a href="settings.html" class="nav-link-dashboard">
+                    <i class="fas fa-cog"></i> Settings
+                </a>
+            </li>
+            <li class="nav-item-dashboard">
+                <a href="index.html" class="nav-link-dashboard">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="dashboard-header">
+            <button class="menu-toggle-dashboard">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="dashboard-title">
+                <h1>Pet Owner Dashboard</h1>
+                <p>Welcome back, John! Here's an overview of your pets' health and activities.</p>
+            </div>
+            <div class="dashboard-actions">
+                <button class="btn btn-outline">
+                    <i class="fas fa-bell"></i>
+                </button>
+                <button class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Pet
+                </button>
+            </div>
+        </div>
+        
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>3</h3>
+                    <p>Total Pets</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>2</h3>
+                    <p>Upcoming Appointments</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-syringe"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>1</h3>
+                    <p>Vaccinations Due</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-shopping-bag"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>5</h3>
+                    <p>Recent Orders</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pet Cards Section -->
+        <div class="dashboard-card">
+            <div class="dashboard-card-header">
+                <h2>My Pets</h2>
+                <div class="card-actions">
+                    <button class="card-action-btn">
+                        <i class="fas fa-ellipsis-v"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="pet-cards">
+                <!-- Pet Card 1 -->
+                <div class="pet-card">
+                    <div class="pet-card-image">
+                        <img src="https://via.placeholder.com/300x200" alt="Max">
+                    </div>
+                    <div class="pet-card-content">
+                        <h3>Max</h3>
+                        <div class="pet-info">
+                            <i class="fas fa-dog"></i> Golden Retriever
+                        </div>
+                        <div class="pet-info">
+                            <i class="fas fa-birthday-cake"></i> 3 years old
+                        </div>
+                    </div>
+                    <div class="pet-card-actions">
+                        <button class="pet-action-btn">
+                            <i class="fas fa-edit"></i>
+                            Edit
+                        </button>
+                        <button class="pet-action-btn">
+                            <i class="fas fa-heartbeat"></i>
+                            Health
+                        </button>
+                        <button class="pet-action-btn">
+                            <i class="fas fa-calendar-alt"></i>
+                            Schedule
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Pet Card 2 -->
+                <div class="pet-card">
+                    <div class="pet-card-image">
+                        <img src="https://via.placeholder.com/300x200" alt="Bella">
+                    </div>
+                    <div class="pet-card-content">
+                        <h3>Bella</h3>
+                        <div class="pet-info">
+                            <i class="fas fa-cat"></i> Siamese
+                        </div>
+                        <div class="pet-info">
+                            <i class="fas fa-birthday-cake"></i> 2 years old
+                        </div>
+                    </div>
+                    <div class="pet-card-actions">
+                        <button class="pet-action-btn">
+                            <i class="fas fa-edit"></i>
+                            Edit
+                        </button>
+                        <button class="pet-action-btn">
+                            <i class="fas fa-heartbeat"></i>
+                            Health
+                        </button>
+                        <button class="pet-action-btn">
+                            <i class="fas fa-calendar-alt"></i>
+                            Schedule
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Pet Card 3 -->
+                <div class="pet-card">
+                    <div class="pet-card-image">
+                        <img src="https://via.placeholder.com/300x200" alt="Rocky">
+                    </div>
+                    <div class="pet-card-content">
+                        <h3>Rocky</h3>
+                        <div class="pet-info">
+                            <i class="fas fa-dog"></i> Beagle
+                        </div>
+                        <div class="pet-info">
+                            <i class="fas fa-birthday-cake"></i> 1 year old
+                        </div>
+                    </div>
+                    <div class="pet-card-actions">
+                        <button class="pet-action-btn">
+                            <i class="fas fa-edit"></i>
+                            Edit
+                        </button>
+                        <button class="pet-action-btn">
+                            <i class="fas fa-heartbeat"></i>
+                            Health
+                        </button>
+                        <button class="pet-action-btn">
+                            <i class="fas fa-calendar-alt"></i>
+                            Schedule
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Add Pet Card -->
+                <div class="add-pet-card">
+                    <i class="fas fa-plus-circle"></i>
+                    <p>Add New Pet</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Row with Charts and Appointments -->
+        <div class="dashboard-row">
+            <!-- Health Overview Chart -->
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h2>Health Overview</h2>
+                    <div class="card-actions">
+                        <button class="card-action-btn">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="card-action-btn">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="healthChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Upcoming Appointments -->
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h2>Upcoming Appointments</h2>
+                    <div class="card-actions">
+                        <button class="card-action-btn">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="appointments-list">
+                    <div class="appointment-item">
+                        <div class="appointment-icon">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <div class="appointment-info">
+                            <h4>Annual Checkup - Max</h4>
+                            <p>Dr. Sarah Johnson • Tomorrow, 10:00 AM</p>
+                        </div>
+                        <span class="appointment-status status-upcoming">Upcoming</span>
+                    </div>
+                    <div class="appointment-item">
+                        <div class="appointment-icon">
+                            <i class="fas fa-syringe"></i>
+                        </div>
+                        <div class="appointment-info">
+                            <h4>Vaccination - Bella</h4>
+                            <p>Dr. Michael Chen • May 15, 2:30 PM</p>
+                        </div>
+                        <span class="appointment-status status-upcoming">Upcoming</span>
+                    </div>
+                    <div class="appointment-item">
+                        <div class="appointment-icon">
+                            <i class="fas fa-tooth"></i>
+                        </div>
+                        <div class="appointment-info">
+                            <h4>Dental Cleaning - Rocky</h4>
+                            <p>Dr. Lisa Wong • April 28, 9:00 AM</p>
+                        </div>
+                        <span class="appointment-status status-completed">Completed</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Row with Timeline and Reminders -->
+        <div class="dashboard-row">
+            <!-- Health Timeline -->
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h2>Health Timeline</h2>
+                    <div class="card-actions">
+                        <button class="card-action-btn">
+                            <i class="fas fa-filter"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="health-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-date">May 1, 2023</div>
+                        <div class="timeline-content">
+                            <h4>Vaccination - DHPP Booster</h4>
+                            <p>Max received his annual DHPP booster shot. Next due: May 2024</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">April 28, 2023</div>
+                        <div class="timeline-content">
+                            <h4>Dental Cleaning</h4>
+                            <p>Rocky underwent dental cleaning procedure. No issues found.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">April 15, 2023</div>
+                        <div class="timeline-content">
+                            <h4>Flea & Tick Treatment</h4>
+                            <p>Applied monthly flea and tick treatment for all pets.</p>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-date">March 22, 2023</div>
+                        <div class="timeline-content">
+                            <h4>Annual Checkup - Bella</h4>
+                            <p>Bella's annual wellness exam. All vitals normal.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reminders -->
+            <div class="dashboard-card">
+                <div class="dashboard-card-header">
+                    <h2>Reminders</h2>
+                    <div class="card-actions">
+                        <button class="card-action-btn">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="reminder-list">
+                    <div class="reminder-item">
+                        <input type="checkbox" class="reminder-checkbox">
+                        <div class="reminder-text">Refill Max's heartworm medication</div>
+                        <div class="reminder-date">Today</div>
+                    </div>
+                    <div class="reminder-item">
+                        <input type="checkbox" class="reminder-checkbox">
+                        <div class="reminder-text">Schedule Bella's grooming appointment</div>
+                        <div class="reminder-date">Tomorrow</div>
+                    </div>
+                    <div class="reminder-item completed">
+                        <input type="checkbox" class="reminder-checkbox" checked>
+                        <div class="reminder-text">Order new food for Rocky</div>
+                        <div class="reminder-date">Yesterday</div>
+                    </div>
+                    <div class="reminder-item">
+                        <input type="checkbox" class="reminder-checkbox">
+                        <div class="reminder-text">Apply flea & tick treatment</div>
+                        <div class="reminder-date">May 15</div>
+                    </div>
+                    <div class="reminder-item">
+                        <input type="checkbox" class="reminder-checkbox">
+                        <div class="reminder-text">Schedule annual checkup for Max</div>
+                        <div class="reminder-date">May 20</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Notification Component -->
+    <div class="notification" id="notification">
+        <div class="notification-content">
+            <i class="notification-icon"></i>
+            <div class="notification-message"></div>
+        </div>
+        <button class="notification-close">&times;</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Mobile menu toggle
+            const menuToggle = document.querySelector('.menu-toggle-dashboard');
+            const sidebarClose = document.querySelector('.sidebar-close');
+            const sidebar = document.querySelector('.sidebar');
+            
+            if (menuToggle) {
+                menuToggle.addEventListener('click', function() {
+                    sidebar.classList.add('active');
+                });
+            }
+            
+            if (sidebarClose) {
+                sidebarClose.addEventListener('click', function() {
+                    sidebar.classList.remove('active');
+                });
+            }
+            
+            // Health Chart
+            const healthCtx = document.getElementById('healthChart');
+            if (healthCtx) {
+                const healthChart = new Chart(healthCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Max (Weight in kg)',
+                            data: [28, 28.5, 29, 28.7, 28.5, 28.3],
+                            borderColor: '#8B5A2B',
+                            backgroundColor: 'rgba(139, 90, 43, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Bella (Weight in kg)',
+                            data: [4.2, 4.3, 4.5, 4.6, 4.7, 4.8],
+                            borderColor: '#4B0082',
+                            backgroundColor: 'rgba(75, 0, 130, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }, {
+                            label: 'Rocky (Weight in kg)',
+                            data: [10.1, 10.5, 11, 11.3, 11.5, 11.7],
+                            borderColor: '#2E8B57',
+                            backgroundColor: 'rgba(46, 139, 87, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                grid: {
+                                    drawBorder: false
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Reminder checkboxes
+            const reminderCheckboxes = document.querySelectorAll('.reminder-checkbox');
+            reminderCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const reminderItem = this.closest('.reminder-item');
+                    if (this.checked) {
+                        reminderItem.classList.add('completed');
+                    } else {
+                        reminderItem.classList.remove('completed');
+                    }
+                });
+            });
+            
+            // Add Pet Button
+            const addPetCard = document.querySelector('.add-pet-card');
+            if (addPetCard) {
+                addPetCard.addEventListener('click', function() {
+                    showNotification('Add Pet feature will be available soon!', 'info');
+                });
+            }
+            
+            // Pet Action Buttons
+            const petActionBtns = document.querySelectorAll('.pet-action-btn');
+            petActionBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const action = this.textContent.trim();
+                    const petName = this.closest('.pet-card').querySelector('h3').textContent;
+                    showNotification(`${action} feature for ${petName} will be available soon!`, 'info');
+                });
+            });
+            
+            // Add animations
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                card.classList.add('fade-in');
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+            
+            const petCards = document.querySelectorAll('.pet-card, .add-pet-card');
+            petCards.forEach((card, index) => {
+                card.classList.add('fade-in-up');
+                card.style.animationDelay = `${index * 0.1 + 0.3}s`;
+            });
+            
+            const appointmentItems = document.querySelectorAll('.appointment-item');
+            appointmentItems.forEach((item, index) => {
+                item.classList.add('fade-in-right');
+                item.style.animationDelay = `${index * 0.1 + 0.5}s`;
+            });
+            
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            timelineItems.forEach((item, index) => {
+                item.classList.add('fade-in-left');
+                item.style.animationDelay = `${index * 0.1 + 0.5}s`;
+            });
+            
+            const reminderItems = document.querySelectorAll('.reminder-item');
+            reminderItems.forEach((item, index) => {
+                item.classList.add('fade-in');
+                item.style.animationDelay = `${index * 0.1 + 0.7}s`;
+            });
+        });
+    </script>
+</body>
+</html>

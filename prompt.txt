@@ -1,0 +1,107 @@
+Create a fully responsive, modern, and animated frontend UI for a Pet Care web application called ‘FurShield’. Use HTML5, CSS3, JavaScript, and optionally ReactJS for interactivity. The design should be professional, pet-friendly, and visually appealing with a theme of soft blacks, grays, whites, and warm browns. Include smooth animations, hover effects, transitions, and engaging illustrations or icons. Each page should be unique but follow a consistent design language. Make sure all pages are mobile-friendly and highly interactive. The required pages are:
+
+Landing Page / Home Page –
+
+Hero section with animated text, background image/video of pets.
+
+CTA buttons (Register, Explore, Learn More).
+
+Animated feature highlights (Pet Profiles, Vet Booking, Adoption, Products).
+
+Footer with quick links and social icons.
+
+User Registration & Login Pages –
+
+Beautiful forms with validation, floating labels, and animations.
+
+Separate flows for Pet Owners, Veterinarians, and Shelters.
+
+Dashboard (Role-based) –
+
+Pet Owner Dashboard : Cards for pets, upcoming vet appointments, reminders, health records timeline.
+
+Veterinarian Dashboard : Appointment schedule, patient (pet) history, treatment logs.
+
+Animal Shelter Dashboard : Manage adoptable pets, update care logs, view adopter interest.
+
+Use charts/graphs (animated) for health, activities, and reminders.
+
+Pet Profile Management Page –
+
+Add/Edit pet details (name, breed, age, health).
+
+Image gallery with upload option.
+
+Timeline view of medical history & vaccinations with animated icons.
+
+Health Records Page –
+
+Table and timeline display of vaccinations, allergies, treatments.
+
+Upload & view scanned vet certificates, lab reports, X-rays.
+
+Animated progress indicators for health milestones.
+
+Appointment Booking Page –
+
+Search & filter veterinarians (location, specialization).
+
+Calendar-style booking with smooth animations.
+
+Appointment confirmation modal.
+
+Products & Shop Page –
+
+Grid layout of pet products (food, grooming, toys, accessories).
+
+Search, filter, and add-to-cart animations.
+
+Product details popup/modal. (No payment required).
+
+Adoption Page (For Shelters) –
+
+List adoptable pets with profile cards (image, age, breed, health status).
+
+Animated “Adopt Me” buttons.
+
+Filters by species, breed, location.
+
+Care Tips / Knowledge Base Page –
+
+Articles, videos, and FAQs in a card/grid layout.
+
+Interactive tabs for feeding, hygiene, exercise, grooming.
+
+Optional AI-powered chatbot popup for instant queries.
+
+About Us Page –
+
+Mission, vision, team info with animated sections.
+
+Contact Us Page –
+
+Contact form with validation.
+
+Google Maps embed for shelter location.
+
+Feedback & Ratings Page –
+
+Users can rate vets, shelters, products.
+
+Star ratings and animated feedback submission.
+
+General Requirements:
+
+Responsive and optimized for all devices.
+
+Smooth animations and micro-interactions (hover effects, fade-ins, slide-ins).
+
+Consistent color palette (black, gray, brown, white) with pet-friendly visuals.
+
+Navigation bar with dropdown menus and role-based options.
+
+Notifications UI (appointment reminders, vaccination alerts).
+
+Include placeholders for backend integration later.
+
+Deliver clean, modular code with well-structured HTML, CSS, and JavaScript, ready for backend integration."

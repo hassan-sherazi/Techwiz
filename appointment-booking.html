@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Booking - FurShield</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Appointment Booking Page Specific Styles */
+        .appointment-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            padding: 2rem 0;
+        }
+        
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .appointment-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+        
+        .appointment-subtitle {
+            font-size: 1.1rem;
+            color: var(--color-text-light);
+            margin-bottom: 2rem;
+        }
+        
+        .appointment-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+        }
+        
+        /* Search and Filter Section */
+        .search-filters {
+            background-color: var(--color-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-text-light);
+        }
+        
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--color-dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .filter-title i {
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .filter-title.collapsed i {
+            transform: rotate(-90deg);
+        }
+        
+        .filter-content {
+            max-height: 200px;
+            overflow-y: auto;
+            transition: max-height 0.3s ease;
+        }
+        
+        .filter-content.collapsed {
+            max-height: 0;
+            overflow: hidden;
+        }
+        
+        .filter-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .filter-option input[type="checkbox"] {
+            margin-right: 0.5rem;
+            accent-color: var(--color-primary);
+        }
+        
+        .filter-option label {
+            font-size: 0.95rem;
+            color: var(--color-text);
+            cursor: pointer;
+        }
+        
+        .filter-option .count {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: var(--color-text-light);
+            background-color: var(--color-light);
+            padding: 0.1rem 0.5rem;
+            border-radius: 10px;
+        }
+        
+        .range-slider {
+            margin: 1rem 0;
+        }
+        
+        .range-slider .range-values {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--color-text-light);
+        }
+        
+        .range-slider input[type="range"] {
+            width: 100%;
+            accent-color: var(--color-primary);
+        }
+        
+        .filter-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+        }
+        
+        .filter-actions button {
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .filter-actions .reset-btn {
+            background-color: transparent;
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+        }
+        
+        .filter-actions .apply-btn {
+            background-color: var(--color-primary);
+            border: none;
+            color: white;
+        }
+        
+        /* Calendar Section */
+        .calendar-section {
+            background-color: var(--color-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .calendar-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+        
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .calendar-nav-btn {
+            background-color: var(--color-light);
+            border: none;
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .calendar-nav-btn:hover {
+            background-color: var(--color-primary-light);
+            color: var(--color-primary);
+        }
+        
+        .calendar-month {
+            font-weight: 500;
+            color: var(--color-dark);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.5rem;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 500;
+            color: var(--color-text-light);
+            padding: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 1px solid var(--color-border);
+        }
+        
+        .calendar-day:hover {
+            background-color: var(--color-light);
+        }
+        
+        .calendar-day.active {
+            background-color: var(--color-primary-light);
+            border-color: var(--color-primary);
+        }
+        
+        .calendar-day.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: var(--color-light);
+        }
+        
+        .calendar-day-number {
+            font-weight: 500;
+            font-size: 1rem;
+        }
+        
+        .calendar-day-availability {
+            font-size: 0.7rem;
+            color: var(--color-text-light);
+            margin-top: 0.25rem;
+        }
+        
+        .calendar-day-indicator {
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            margin-top: 0.25rem;
+        }
+        
+        .calendar-day-indicator.available {
+            background-color: var(--color-success);
+        }
+        
+        .calendar-day-indicator.limited {
+            background-color: var(--color-warning);
+        }
+        
+        .calendar-day-indicator.booked {
+            background-color: var(--color-danger);
+        }
+        
+        /* Time Slots Section */
+        .time-slots {
+            margin-top: 2rem;
+        }
+        
+        .time-slots-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .time-slots-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+        
+        .time-slots-date {
+            font-size: 0.95rem;
+            color: var(--color-text-light);
+        }
+        
+        .time-slots-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+        
+        .time-slot {
+            padding: 0.75rem;
+            border-radius: var(--border-radius);
+            border: 1px solid var(--color-border);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .time-slot:hover {
+            background-color: var(--color-light);
+        }
+        
+        .time-slot.active {
+            background-color: var(--color-primary-light);
+            border-color: var(--color-primary);
+            color: var(--color-primary);
+        }
+        
+        .time-slot.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: var(--color-light);
+        }
+        
+        /* Veterinarian List */
+        .vet-list {
+            margin-top: 2rem;
+        }
+        
+        .vet-card {
+            display: flex;
+            background-color: var(--color-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .vet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--box-shadow-hover);
+        }
+        
+        .vet-card.selected {
+            border: 2px solid var(--color-primary);
+        }
+        
+        .vet-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 1.5rem;
+            border: 3px solid var(--color-light);
+        }
+        
+        .vet-info {
+            flex: 1;
+        }
+        
+        .vet-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-dark);
+            margin-bottom: 0.5rem;
+        }
+        
+        .vet-specialty {
+            color: var(--color-primary);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .vet-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .vet-detail {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            color: var(--color-text);
+        }
+        
+        .vet-detail i {
+            margin-right: 0.5rem;
+            color: var(--color-text-light);
+        }
+        
+        .vet-rating {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .vet-rating .stars {
+            display: flex;
+            margin-right: 0.5rem;
+        }
+        
+        .vet-rating .stars i {
+            color: var(--color-warning);
+            font-size: 0.9rem;
+        }
+        
+        .vet-rating .count {
+            font-size: 0.85rem;
+            color: var(--color-text-light);
+        }
+        
+        .vet-availability {
+            font-size: 0.9rem;
+            color: var(--color-success);
+            display: flex;
+            align-items: center;
+        }
+        
+        .vet-availability i {
+            margin-right: 0.5rem;
+        }
+        
+        .vet-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-left: 1rem;
+        }
+        
+        .vet-action-btn {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .vet-action-btn:hover {
+            background-color: var(--color-primary-dark);
+        }
+        
+        /* Appointment Summary */
+        .appointment-summary {
+            background-color: var(--color-white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .summary-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-dark);
+            margin-bottom: 1.5rem;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+        
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+        
+        .summary-label {
+            font-weight: 500;
+            color: var(--color-text);
+        }
+        
+        .summary-value {
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+        
+        .summary-actions {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        .summary-action-btn {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .summary-action-btn:hover {
+            background-color: var(--color-primary-dark);
+        }
+        
+        /* Confirmation Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background-color: var(--color-white);
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--box-shadow);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--color-text-light);
+            transition: color 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            color: var(--color-danger);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .confirmation-icon {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .confirmation-icon i {
+            font-size: 4rem;
+            color: var(--color-success);
+        }
+        
+        .confirmation-message {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .confirmation-message h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-dark);
+            margin-bottom: 0.75rem;
+        }
+        
+        .confirmation-message p {
+            color: var(--color-text);
+            font-size: 1rem;
+        }
+        
+        .confirmation-details {
+            background-color: var(--color-light);
+            border-radius: var(--border-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .confirmation-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        
+        .confirmation-detail:last-child {
+            margin-bottom: 0;
+        }
+        
+        .confirmation-label {
+            font-weight: 500;
+            color: var(--color-text);
+        }
+        
+        .confirmation-value {
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+        
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+        
+        .modal-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+        }
+        
+        .modal-btn-outline:hover {
+            background-color: var(--color-light);
+        }
+        
+        .modal-btn-primary {
+            background-color: var(--color-primary);
+            border: none;
+            color: white;
+        }
+        
+        .modal-btn-primary:hover {
+            background-color: var(--color-primary-dark);
+        }
+        
+        /* Responsive Styles */
+        @media (max-width: 992px) {
+            .appointment-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-filters {
+                position: static;
+                margin-bottom: 2rem;
+            }
+            
+            .time-slots-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .time-slots-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .vet-card {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            .vet-avatar {
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+            
+            .vet-actions {
+                margin-left: 0;
+                margin-top: 1rem;
+                justify-content: center;
+            }
+            
+            .vet-details {
+                justify-content: center;
+            }
+            
+            .vet-rating {
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .calendar-grid {
+                gap: 0.25rem;
+            }
+            
+            .calendar-day-number {
+                font-size: 0.9rem;
+            }
+            
+            .time-slots-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="navbar-brand">
+                <a href="index.html" class="logo">Fur<span>Shield</span></a>
+            </div>
+            
+            <div class="navbar-menu">
+                <ul class="navbar-nav">
+                    <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+                    <li class="nav-item"><a href="dashboard-owner.html" class="nav-link">Dashboard</a></li>
+                    <li class="nav-item"><a href="pet-profile.html" class="nav-link">Pet Profiles</a></li>
+                    <li class="nav-item"><a href="health-records.html" class="nav-link">Health Records</a></li>
+                    <li class="nav-item"><a href="appointment-booking.html" class="nav-link active">Appointments</a></li>
+                    <li class="nav-item"><a href="#" class="nav-link">Shop</a></li>
+                </ul>
+            </div>
+            
+            <div class="navbar-actions">
+                <div class="dropdown">
+                    <button class="dropdown-toggle">
+                        <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="User" class="avatar">
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-user"></i> Profile
+                        </a>
+                        <a href="#" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="login.html" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+                
+                <button class="notification-btn">
+                    <i class="fas fa-bell"></i>
+                    <span class="notification-badge">3</span>
+                </button>
+                
+                <button class="mobile-menu-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="appointment-container">
+                <div class="appointment-header">
+                    <div>
+                        <h1 class="appointment-title">Book an Appointment</h1>
+                        <p class="appointment-subtitle">Find and schedule appointments with veterinarians near you</p>
+                    </div>
+                </div>
+                
+                <div class="appointment-grid">
+                    <!-- Search and Filter Section -->
+                    <div class="search-filters">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search veterinarians...">
+                        </div>
+                        
+                        <div class="filter-group">
+                            <div class="filter-title">
+                                <span>Specialization</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="filter-content">
+                                <div class="filter-option">
+                                    <input type="checkbox" id="spec-general">
+                                    <label for="spec-general">General Practice</label>
+                                    <span class="count">24</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="spec-surgery">
+                                    <label for="spec-surgery">Surgery</label>
+                                    <span class="count">16</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="spec-dental">
+                                    <label for="spec-dental">Dental</label>
+                                    <span class="count">12</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="spec-dermatology">
+                                    <label for="spec-dermatology">Dermatology</label>
+                                    <span class="count">8</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="spec-cardiology">
+                                    <label for="spec-cardiology">Cardiology</label>
+                                    <span class="count">5</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="spec-nutrition">
+                                    <label for="spec-nutrition">Nutrition</label>
+                                    <span class="count">7</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <div class="filter-title">
+                                <span>Location</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="filter-content">
+                                <div class="filter-option">
+                                    <input type="checkbox" id="loc-downtown">
+                                    <label for="loc-downtown">Downtown</label>
+                                    <span class="count">15</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="loc-north">
+                                    <label for="loc-north">North Side</label>
+                                    <span class="count">12</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="loc-south">
+                                    <label for="loc-south">South Side</label>
+                                    <span class="count">9</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="loc-east">
+                                    <label for="loc-east">East Side</label>
+                                    <span class="count">7</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="loc-west">
+                                    <label for="loc-west">West Side</label>
+                                    <span class="count">11</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <div class="filter-title">
+                                <span>Rating</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="filter-content">
+                                <div class="filter-option">
+                                    <input type="checkbox" id="rating-5">
+                                    <label for="rating-5">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        (5)
+                                    </label>
+                                    <span class="count">8</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="rating-4">
+                                    <label for="rating-4">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                        & up (4+)
+                                    </label>
+                                    <span class="count">18</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="rating-3">
+                                    <label for="rating-3">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                        & up (3+)
+                                    </label>
+                                    <span class="count">24</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <div class="filter-title">
+                                <span>Distance</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="filter-content">
+                                <div class="range-slider">
+                                    <div class="range-values">
+                                        <span>0 miles</span>
+                                        <span>25 miles</span>
+                                    </div>
+                                    <input type="range" min="0" max="25" value="10" step="1">
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="distance-5">
+                                    <label for="distance-5">Within 5 miles</label>
+                                    <span class="count">12</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="distance-10">
+                                    <label for="distance-10">Within 10 miles</label>
+                                    <span class="count">18</span>
+                                </div>
+                                <div class="filter-option">
+                                    <input type="checkbox" id="distance-15">
+                                    <label for="distance-15">Within 15 miles</label>
+                                    <span class="count">22</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="filter-actions">
+                            <button class="reset-btn">Reset All</button>
+                            <button class="apply-btn">Apply Filters</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Calendar and Veterinarian Section -->
+                    <div class="calendar-section">
+                        <div class="calendar-header">
+                            <h2 class="calendar-title">Select Date & Time</h2>
+                            <div class="calendar-nav">
+                                <button class="calendar-nav-btn" id="prevMonth">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <span class="calendar-month">September 2023</span>
+                                <button class="calendar-nav-btn" id="nextMonth">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="calendar-grid">
+                            <div class="calendar-day-header">Sun</div>
+                            <div class="calendar-day-header">Mon</div>
+                            <div class="calendar-day-header">Tue</div>
+                            <div class="calendar-day-header">Wed</div>
+                            <div class="calendar-day-header">Thu</div>
+                            <div class="calendar-day-header">Fri</div>
+                            <div class="calendar-day-header">Sat</div>
+                            
+                            <div class="calendar-day disabled">
+                                <span class="calendar-day-number">27</span>
+                            </div>
+                            <div class="calendar-day disabled">
+                                <span class="calendar-day-number">28</span>
+                            </div>
+                            <div class="calendar-day disabled">
+                                <span class="calendar-day-number">29</span>
+                            </div>
+                            <div class="calendar-day disabled">
+                                <span class="calendar-day-number">30</span>
+                            </div>
+                            <div class="calendar-day disabled">
+                                <span class="calendar-day-number">31</span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">1</span>
+                                <span class="calendar-day-availability">8 slots</span>
+                                <span class="calendar-day-indicator available"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">2</span>
+                                <span class="calendar-day-availability">5 slots</span>
+                                <span class="calendar-day-indicator available"></span>
+                            </div>
+                            
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">3</span>
+                                <span class="calendar-day-availability">3 slots</span>
+                                <span class="calendar-day-indicator limited"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">4</span>
+                                <span class="calendar-day-availability">7 slots</span>
+                                <span class="calendar-day-indicator available"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">5</span>
+                                <span class="calendar-day-availability">6 slots</span>
+                                <span class="calendar-day-indicator available"></span>
+                            </div>
+                            <div class="calendar-day active">
+                                <span class="calendar-day-number">6</span>
+                                <span class="calendar-day-availability">9 slots</span>
+                                <span class="calendar-day-indicator available"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">7</span>
+                                <span class="calendar-day-availability">4 slots</span>
+                                <span class="calendar-day-indicator limited"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">8</span>
+                                <span class="calendar-day-availability">2 slots</span>
+                                <span class="calendar-day-indicator limited"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">9</span>
+                                <span class="calendar-day-availability">0 slots</span>
+                                <span class="calendar-day-indicator booked"></span>
+                            </div>
+                            
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">10</span>
+                                <span class="calendar-day-availability">8 slots</span>
+                                <span class="calendar-day-indicator available"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">11</span>
+                                <span class="calendar-day-availability">5 slots</span>
+                                <span class="calendar-day-indicator available"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">12</span>
+                                <span class="calendar-day-availability">3 slots</span>
+                                <span class="calendar-day-indicator limited"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">13</span>
+                                <span class="calendar-day-availability">7 slots</span>
+                                <span class="calendar-day-indicator available"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">14</span>
+                                <span class="calendar-day-availability">6 slots</span>
+                                <span class="calendar-day-indicator available"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">15</span>
+                                <span class="calendar-day-availability">0 slots</span>
+                                <span class="calendar-day-indicator booked"></span>
+                            </div>
+                            <div class="calendar-day">
+                                <span class="calendar-day-number">16</span>
+                                <span class="calendar-day-availability">4 slots</span>
+                                <span class="calendar-day-indicator limited"></span>
+                            </div>
+                            
+                            <!-- More calendar days would continue here -->
+                        </div>
+                        
+                        <div class="time-slots">
+                            <div class="time-slots-header">
+                                <h3 class="time-slots-title">Available Time Slots</h3>
+                                <span class="time-slots-date">September 6, 2023</span>
+                            </div>
+                            
+                            <div class="time-slots-grid">
+                                <div class="time-slot">9:00 AM</div>
+                                <div class="time-slot">9:30 AM</div>
+                                <div class="time-slot active">10:00 AM</div>
+                                <div class="time-slot">10:30 AM</div>
+                                <div class="time-slot">11:00 AM</div>
+                                <div class="time-slot disabled">11:30 AM</div>
+                                <div class="time-slot">1:00 PM</div>
+                                <div class="time-slot">1:30 PM</div>
+                                <div class="time-slot">2:00 PM</div>
+                                <div class="time-slot disabled">2:30 PM</div>
+                                <div class="time-slot">3:00 PM</div>
+                                <div class="time-slot">3:30 PM</div>
+                            </div>
+                        </div>
+                        
+                        <div class="vet-list">
+                            <div class="vet-card selected">
+                                <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Dr. Sarah Johnson" class="vet-avatar">
+                                
+                                <div class="vet-info">
+                                    <h3 class="vet-name">Dr. Sarah Johnson</h3>
+                                    <p class="vet-specialty">General Practice, Surgery</p>
+                                    
+                                    <div class="vet-details">
+                                        <span class="vet-detail">
+                                            <i class="fas fa-map-marker-alt"></i> Downtown Clinic
+                                        </span>
+                                        <span class="vet-detail">
+                                            <i class="fas fa-briefcase"></i> 8 years experience
+                                        </span>
+                                        <span class="vet-detail">
+                                            <i class="fas fa-dollar-sign"></i> $75 - $120
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="vet-rating">
+                                        <div class="stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star-half-alt"></i>
+                                        </div>
+                                        <span class="count">(128 reviews)</span>
+                                    </div>
+                                    
+                                    <div class="vet-availability">
+                                        <i class="fas fa-check-circle"></i> Available on Sep 6 at 10:00 AM
+                                    </div>
+                                </div>
+                                
+                                <div class="vet-actions">
+                                    <button class="vet-action-btn">Select</button>
+                                </div>
+                            </div>
+                            
+                            <div class="vet-card">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Dr. Michael Chen" class="vet-avatar">
+                                
+                                <div class="vet-info">
+                                    <h3 class="vet-name">Dr. Michael Chen</h3>
+                                    <p class="vet-specialty">Dermatology, Dental</p>
+                                    
+                                    <div class="vet-details">
+                                        <span class="vet-detail">
+                                            <i class="fas fa-map-marker-alt"></i> North Side Pet Hospital
+                                        </span>
+                                        <span class="vet-detail">
+                                            <i class="fas fa-briefcase"></i> 12 years experience
+                                        </span>
+                                        <span class="vet-detail">
+                                            <i class="fas fa-dollar-sign"></i> $85 - $150
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="vet-rating">
+                                        <div class="stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                        </div>
+                                        <span class="count">(96 reviews)</span>
+                                    </div>
+                                    
+                                    <div class="vet-availability">
+                                        <i class="fas fa-check-circle"></i> Available on Sep 6 at 10:00 AM
+                                    </div>
+                                </div>
+                                
+                                <div class="vet-actions">
+                                    <button class="vet-action-btn">Select</button>
+                                </div>
+                            </div>
+                            
+                            <div class="vet-card">
+                                <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Dr. Emily Rodriguez" class="vet-avatar">
+                                
+                                <div class="vet-info">
+                                    <h3 class="vet-name">Dr. Emily Rodriguez</h3>
+                                    <p class="vet-specialty">Nutrition, General Practice</p>
+                                    
+                                    <div class="vet-details">
+                                        <span class="vet-detail">
+                                            <i class="fas fa-map-marker-alt"></i> West Side Animal Care
+                                        </span>
+                                        <span class="vet-detail">
+                                            <i class="fas fa-briefcase"></i> 5 years experience
+                                        </span>
+                                        <span class="vet-detail">
+                                            <i class="fas fa-dollar-sign"></i> $65 - $110
+                                        </span>
+                                    </div>
+                                    
+                                    <div class="vet-rating">
+                                        <div class="stars">
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="fas fa-star"></i>
+                                            <i class="far fa-star"></i>
+                                        </div>
+                                        <span class="count">(74 reviews)</span>
+                                    </div>
+                                    
+                                    <div class="vet-availability">
+                                        <i class="fas fa-check-circle"></i> Available on Sep 6 at 10:00 AM
+                                    </div>
+                                </div>
+                                
+                                <div class="vet-actions">
+                                    <button class="vet-action-btn">Select</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="appointment-summary">
+                            <h3 class="summary-title">Appointment Summary</h3>
+                            
+                            <div class="summary-item">
+                                <span class="summary-label">Pet</span>
+                                <span class="summary-value">Max (Golden Retriever)</span>
+                            </div>
+                            
+                            <div class="summary-item">
+                                <span class="summary-label">Veterinarian</span>
+                                <span class="summary-value">Dr. Sarah Johnson</span>
+                            </div>
+                            
+                            <div class="summary-item">
+                                <span class="summary-label">Date & Time</span>
+                                <span class="summary-value">September 6, 2023 at 10:00 AM</span>
+                            </div>
+                            
+                            <div class="summary-item">
+                                <span class="summary-label">Location</span>
+                                <span class="summary-value">Downtown Clinic</span>
+                            </div>
+                            
+                            <div class="summary-item">
+                                <span class="summary-label">Appointment Type</span>
+                                <span class="summary-value">General Checkup</span>
+                            </div>
+                            
+                            <div class="summary-item">
+                                <span class="summary-label">Estimated Fee</span>
+                                <span class="summary-value">$75</span>
+                            </div>
+                            
+                            <div class="summary-actions">
+                                <button class="summary-action-btn" id="confirmAppointmentBtn">Confirm Appointment</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="index.html" class="footer-logo">Fur<span>Shield</span></a>
+                    <p class="footer-description">Comprehensive pet care management system for pet owners, veterinarians, and shelters.</p>
+                    <div class="footer-social">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <div class="footer-links-column">
+                        <h3 class="footer-links-title">Quick Links</h3>
+                        <ul class="footer-links-list">
+                            <li><a href="index.html">Home</a></li>
+                            <li><a href="#">About Us</a></li>
+                            <li><a href="#">Services</a></li>
+                            <li><a href="#">Contact</a></li>
+                            <li><a href="#">FAQ</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-links-column">
+                        <h3 class="footer-links-title">For Pet Owners</h3>
+                        <ul class="footer-links-list">
+                            <li><a href="pet-profile.html">Pet Profiles</a></li>
+                            <li><a href="health-records.html">Health Records</a></li>
+                            <li><a href="appointment-booking.html">Book Appointments</a></li>
+                            <li><a href="#">Shop</a></li>
+                            <li><a href="#">Care Tips</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="footer-links-column">
+                        <h3 class="footer-links-title">For Professionals</h3>
+                        <ul class="footer-links-list">
+                            <li><a href="#">Veterinarian Portal</a></li>
+                            <li><a href="#">Shelter Management</a></li>
+                            <li><a href="#">Business Tools</a></li>
+                            <li><a href="#">Partner With Us</a></li>
+                            <li><a href="#">Resources</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="footer-newsletter">
+                    <h3 class="footer-newsletter-title">Subscribe to Our Newsletter</h3>
+                    <p class="footer-newsletter-description">Get the latest pet care tips and updates delivered to your inbox.</p>
+                    <form class="footer-newsletter-form">
+                        <input type="email" placeholder="Your email address" required>
+                        <button type="submit">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p class="footer-copyright">&copy; 2023 FurShield. All rights reserved.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Appointment Confirmation</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="confirmation-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="confirmation-message">
+                    <h3>Appointment Booked Successfully!</h3>
+                    <p>Your appointment has been confirmed. We've sent a confirmation email with all the details.</p>
+                </div>
+                <div class="confirmation-details">
+                    <div class="confirmation-detail">
+                        <span class="confirmation-label">Appointment ID</span>
+                        <span class="confirmation-value">#APT12345</span>
+                    </div>
+                    <div class="confirmation-detail">
+                        <span class="confirmation-label">Pet</span>
+                        <span class="confirmation-value">Max (Golden Retriever)</span>
+                    </div>
+                    <div class="confirmation-detail">
+                        <span class="confirmation-label">Veterinarian</span>
+                        <span class="confirmation-value">Dr. Sarah Johnson</span>
+                    </div>
+                    <div class="confirmation-detail">
+                        <span class="confirmation-label">Date & Time</span>
+                        <span class="confirmation-value">September 6, 2023 at 10:00 AM</span>
+                    </div>
+                    <div class="confirmation-detail">
+                        <span class="confirmation-label">Location</span>
+                        <span class="confirmation-value">Downtown Clinic</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-outline">Add to Calendar</button>
+                <button class="modal-btn modal-btn-primary">View in Dashboard</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification Component -->
+    <div class="notification" id="notification">
+        <div class="notification-icon">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="notification-content">
+            <p class="notification-message">Appointment booked successfully!</p>
+        </div>
+        <button class="notification-close">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    
+    <script src="js/main.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        // Calendar Day Selection
+        document.querySelectorAll('.calendar-day:not(.disabled)').forEach(day => {
+            day.addEventListener('click', function() {
+                // Remove active class from all days
+                document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('active'));
+                
+                // Add active class to clicked day
+                this.classList.add('active');
+                
+                // Update time slots date
+                const dayNumber = this.querySelector('.calendar-day-number').textContent;
+                document.querySelector('.time-slots-date').textContent = `September ${dayNumber}, 2023`;
+                
+                // Update vet availability
+                document.querySelectorAll('.vet-availability').forEach(availability => {
+                    availability.innerHTML = `<i class="fas fa-check-circle"></i> Available on Sep ${dayNumber} at 10:00 AM`;
+                });
+                
+                // Update appointment summary
+                document.querySelector('.summary-item:nth-child(3) .summary-value').textContent = `September ${dayNumber}, 2023 at 10:00 AM`;
+            });
+        });
+        
+        // Time Slot Selection
+        document.querySelectorAll('.time-slot:not(.disabled)').forEach(slot => {
+            slot.addEventListener('click', function() {
+                // Remove active class from all time slots
+                document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('active'));
+                
+                // Add active class to clicked time slot
+                this.classList.add('active');
+                
+                // Get selected time
+                const selectedTime = this.textContent;
+                
+                // Update vet availability
+                const selectedDay = document.querySelector('.calendar-day.active .calendar-day-number').textContent;
+                document.querySelectorAll('.vet-availability').forEach(availability => {
+                    availability.innerHTML = `<i class="fas fa-check-circle"></i> Available on Sep ${selectedDay} at ${selectedTime}`;
+                });
+                
+                // Update appointment summary
+                document.querySelector('.summary-item:nth-child(3) .summary-value').textContent = `September ${selectedDay}, 2023 at ${selectedTime}`;
+            });
+        });
+        
+        // Veterinarian Selection
+        document.querySelectorAll('.vet-card').forEach(card => {
+            card.addEventListener('click', function() {
+                // Remove selected class from all vet cards
+                document.querySelectorAll('.vet-card').forEach(c => c.classList.remove('selected'));
+                
+                // Add selected class to clicked vet card
+                this.classList.add('selected');
+                
+                // Get selected vet name
+                const vetName = this.querySelector('.vet-name').textContent;
+                const vetLocation = this.querySelector('.vet-detail:first-child').textContent.trim();
+                
+                // Update appointment summary
+                document.querySelector('.summary-item:nth-child(2) .summary-value').textContent = vetName;
+                document.querySelector('.summary-item:nth-child(4) .summary-value').textContent = vetLocation;
+            });
+        });
+        
+        // Filter Toggle
+        document.querySelectorAll('.filter-title').forEach(title => {
+            title.addEventListener('click', function() {
+                this.classList.toggle('collapsed');
+                this.nextElementSibling.classList.toggle('collapsed');
+            });
+        });
+        
+        // Calendar Navigation
+        document.getElementById('prevMonth').addEventListener('click', function() {
+            document.querySelector('.calendar-month').textContent = 'August 2023';
+            // In a real application, this would regenerate the calendar days for the previous month
+        });
+        
+        document.getElementById('nextMonth').addEventListener('click', function() {
+            document.querySelector('.calendar-month').textContent = 'October 2023';
+            // In a real application, this would regenerate the calendar days for the next month
+        });
+        
+        // Confirm Appointment Button
+        document.getElementById('confirmAppointmentBtn').addEventListener('click', function() {
+            // Show confirmation modal
+            document.getElementById('confirmationModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        
+        // Modal Close Button
+        document.querySelectorAll('.modal-close').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const modal = this.closest('.modal');
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            });
+        });
+        
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationMessage = notification.querySelector('.notification-message');
+            const notificationIcon = notification.querySelector('.notification-icon i');
+            
+            // Set message
+            notificationMessage.textContent = message;
+            
+            // Set type
+            notification.className = 'notification';
+            notification.classList.add(`notification-${type}`);
+            
+            // Set icon
+            notificationIcon.className = 'fas';
+            if (type === 'success') {
+                notificationIcon.classList.add('fa-check-circle');
+            } else if (type === 'error') {
+                notificationIcon.classList.add('fa-exclamation-circle');
+            } else if (type === 'warning') {
+                notificationIcon.classList.add('fa-exclamation-triangle');
+            } else if (type === 'info') {
+                notificationIcon.classList.add('fa-info-circle');
+            }
+            
+            // Show notification
+            notification.classList.add('active');
+            
+            // Hide notification after 5 seconds
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 5000);
+        }
+        
+        // Close notification
+        document.querySelector('.notification-close').addEventListener('click', function() {
+            document.getElementById('notification').classList.remove('active');
+        });
+        
+        // Apply Filters Button
+        document.querySelector('.apply-btn').addEventListener('click', function() {
+            showNotification('Filters applied successfully');
+        });
+        
+        // Reset Filters Button
+        document.querySelector('.reset-btn').addEventListener('click', function() {
+            // Reset all checkboxes
+            document.querySelectorAll('.filter-option input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // Reset range slider
+            document.querySelector('.range-slider input[type="range"]').value = 10;
+            
+            showNotification('Filters have been reset', 'info');
+        });
+        
+        // Mobile Menu Toggle
+        document.querySelector('.mobile-menu-toggle').addEventListener('click', function() {
+            document.querySelector('.navbar-menu').classList.toggle('active');
+            this.classList.toggle('active');
+        });
+        
+        // Initialize animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add animation classes to elements
+            document.querySelector('.appointment-title').classList.add('animate-fadeIn');
+            document.querySelector('.appointment-subtitle').classList.add('animate-fadeIn', 'animate-delay-1');
+            document.querySelector('.search-filters').classList.add('animate-fadeInLeft');
+            document.querySelector('.calendar-section').classList.add('animate-fadeInRight');
+            
+            // Calendar day hover effect
+            document.querySelectorAll('.calendar-day:not(.disabled)').forEach(day => {
+                day.addEventListener('mouseenter', function() {
+                    this.classList.add('animate-pulse');
+                });
+                
+                day.addEventListener('mouseleave', function() {
+                    this.classList.remove('animate-pulse');
+                });
+            });
+            
+            // Time slot hover effect
+            document.querySelectorAll('.time-slot:not(.disabled)').forEach(slot => {
+                slot.addEventListener('mouseenter', function() {
+                    this.classList.add('animate-pulse');
+                });
+                
+                slot.addEventListener('mouseleave', function() {
+                    this.classList.remove('animate-pulse');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Records - FurShield</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Health Records Specific Styles */
+        .health-records-container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+            padding-top: 80px;
+            background-color: var(--background-light);
+        }
+
+        .health-sidebar {
+            width: 280px;
+            background-color: var(--background-white);
+            border-right: 1px solid var(--border-color);
+            padding: var(--spacing-lg);
+            position: fixed;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        .pet-selector {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .pet-selector-label {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .pet-selector-dropdown {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+            color: var(--text-dark);
+            background-color: var(--background-white);
+            transition: all var(--transition-fast);
+        }
+
+        .pet-selector-dropdown:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(139, 90, 43, 0.2);
+            outline: none;
+        }
+
+        .health-nav {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .health-nav-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-dark);
+        }
+
+        .health-nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .health-nav-item {
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .health-nav-link {
+            display: flex;
+            align-items: center;
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: var(--border-radius-md);
+            color: var(--text-dark);
+            text-decoration: none;
+            transition: all var(--transition-fast);
+        }
+
+        .health-nav-link:hover {
+            background-color: var(--background-light);
+        }
+
+        .health-nav-link.active {
+            background-color: var(--primary-color-light);
+            color: var(--primary-color-dark);
+            font-weight: 500;
+        }
+
+        .health-nav-link i {
+            margin-right: var(--spacing-sm);
+            width: 20px;
+            text-align: center;
+        }
+
+        .health-summary {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .health-summary-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-sm);
+            color: var(--text-dark);
+        }
+
+        .health-summary-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--spacing-sm);
+        }
+
+        .health-stat {
+            text-align: center;
+            padding: var(--spacing-sm);
+            background-color: var(--background-light);
+            border-radius: var(--border-radius-md);
+        }
+
+        .health-stat-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0;
+            color: var(--primary-color);
+        }
+
+        .health-stat-label {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .health-main {
+            flex: 1;
+            margin-left: 280px;
+            padding: var(--spacing-lg);
+        }
+
+        .health-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .health-title h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .health-title p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        .health-actions {
+            display: flex;
+            gap: var(--spacing-md);
+        }
+
+        .health-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .health-tab {
+            padding: var(--spacing-md) var(--spacing-lg);
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            transition: all var(--transition-fast);
+        }
+
+        .health-tab:hover {
+            color: var(--text-dark);
+        }
+
+        .health-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Timeline Tab */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 15px;
+            height: 100%;
+            width: 2px;
+            background-color: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 30px;
+            height: 30px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .timeline-icon.vaccination {
+            background-color: var(--success-color);
+        }
+
+        .timeline-icon.checkup {
+            background-color: var(--primary-color);
+        }
+
+        .timeline-icon.treatment {
+            background-color: var(--warning-color);
+        }
+
+        .timeline-icon.surgery {
+            background-color: var(--danger-color);
+        }
+
+        .timeline-icon.medication {
+            background-color: var(--info-color);
+        }
+
+        .timeline-content {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            padding: var(--spacing-md);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+        }
+
+        .timeline-content:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .timeline-title {
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .timeline-date {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .timeline-details {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .timeline-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .timeline-attachment {
+            display: flex;
+            align-items: center;
+            color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .timeline-attachment i {
+            margin-right: 4px;
+        }
+
+        /* Records Tab */
+        .records-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .record-card {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            padding: var(--spacing-md);
+            transition: all var(--transition-fast);
+        }
+
+        .record-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .record-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .record-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--primary-color-light);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: var(--spacing-md);
+        }
+
+        .record-icon.vaccination {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success-color);
+        }
+
+        .record-icon.checkup {
+            background-color: rgba(139, 90, 43, 0.1);
+            color: var(--primary-color);
+        }
+
+        .record-icon.treatment {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning-color);
+        }
+
+        .record-icon.surgery {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger-color);
+        }
+
+        .record-icon.medication {
+            background-color: rgba(23, 162, 184, 0.1);
+            color: var(--info-color);
+        }
+
+        .record-icon.lab {
+            background-color: rgba(111, 66, 193, 0.1);
+            color: #6f42c1;
+        }
+
+        .record-icon.xray {
+            background-color: rgba(52, 58, 64, 0.1);
+            color: #343a40;
+        }
+
+        .record-title {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .record-date {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .record-content {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .record-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-provider {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .record-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .record-action-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .record-action-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        /* Documents Tab */
+        .documents-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .documents-search {
+            position: relative;
+            width: 300px;
+        }
+
+        .documents-search input {
+            width: 100%;
+            padding: 10px 12px 10px 40px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+            color: var(--text-dark);
+            transition: all var(--transition-fast);
+        }
+
+        .documents-search input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(139, 90, 43, 0.2);
+            outline: none;
+        }
+
+        .documents-search i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .documents-filters {
+            display: flex;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .documents-filter {
+            padding: 6px 12px;
+            border-radius: var(--border-radius-pill);
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            font-size: var(--small-size);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .documents-filter:hover {
+            background-color: var(--background-dark);
+            color: var(--text-light);
+        }
+
+        .documents-filter.active {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .documents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .document-card {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: all var(--transition-fast);
+        }
+
+        .document-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .document-preview {
+            height: 150px;
+            background-color: var(--background-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .document-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+
+        .document-preview i {
+            font-size: 3rem;
+            color: var(--text-muted);
+        }
+
+        .document-type-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 8px;
+            border-radius: var(--border-radius-pill);
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .document-type-badge.pdf {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger-color);
+        }
+
+        .document-type-badge.image {
+            background-color: rgba(23, 162, 184, 0.1);
+            color: var(--info-color);
+        }
+
+        .document-type-badge.doc {
+            background-color: rgba(13, 110, 253, 0.1);
+            color: #0d6efd;
+        }
+
+        .document-info {
+            padding: var(--spacing-sm);
+        }
+
+        .document-title {
+            margin: 0 0 4px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .document-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .document-actions {
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .document-action {
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            font-size: var(--small-size);
+        }
+
+        .document-action i {
+            margin-right: 4px;
+        }
+
+        .document-action:hover {
+            color: var(--primary-color);
+        }
+
+        .document-upload {
+            height: 100%;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .document-upload:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(139, 90, 43, 0.05);
+        }
+
+        .document-upload i {
+            font-size: 2rem;
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .document-upload p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: var(--small-size);
+            text-align: center;
+        }
+
+        /* Vaccinations Tab */
+        .vaccinations-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .vaccinations-table th,
+        .vaccinations-table td {
+            padding: var(--spacing-sm) var(--spacing-md);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .vaccinations-table th {
+            font-weight: 600;
+            color: var(--text-dark);
+            background-color: var(--background-light);
+        }
+
+        .vaccinations-table tbody tr {
+            transition: all var(--transition-fast);
+        }
+
+        .vaccinations-table tbody tr:hover {
+            background-color: var(--background-light);
+        }
+
+        .vaccination-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: var(--border-radius-pill);
+            font-size: var(--small-size);
+            font-weight: 500;
+        }
+
+        .vaccination-status.completed {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--success-color);
+        }
+
+        .vaccination-status.upcoming {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning-color);
+        }
+
+        .vaccination-status.overdue {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger-color);
+        }
+
+        .vaccination-status i {
+            margin-right: 4px;
+        }
+
+        .vaccination-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .vaccination-action-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .vaccination-action-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .vaccination-progress {
+            margin-top: var(--spacing-lg);
+        }
+
+        .vaccination-progress-title {
+            font-weight: 500;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--border-color);
+            z-index: 1;
+        }
+
+        .progress-step {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 30px;
+        }
+
+        .progress-step-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--background-white);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: var(--spacing-xs);
+            transition: all var(--transition-fast);
+        }
+
+        .progress-step.completed .progress-step-icon {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+            color: var(--text-light);
+        }
+
+        .progress-step.current .progress-step-icon {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .progress-step-label {
+            font-size: var(--small-size);
+            color: var(--text-muted);
+            text-align: center;
+            width: 80px;
+            margin-left: -25px;
+        }
+
+        .progress-step.completed .progress-step-label,
+        .progress-step.current .progress-step-label {
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+
+        /* Allergies Tab */
+        .allergies-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-md);
+        }
+
+        .allergy-card {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            padding: var(--spacing-md);
+            transition: all var(--transition-fast);
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .allergy-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .allergy-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .allergy-title {
+            font-weight: 500;
+            margin: 0;
+        }
+
+        .allergy-severity {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: var(--border-radius-pill);
+            font-size: var(--small-size);
+            font-weight: 500;
+        }
+
+        .allergy-severity.mild {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--warning-color);
+        }
+
+        .allergy-severity.moderate {
+            background-color: rgba(255, 145, 0, 0.1);
+            color: #ff9100;
+        }
+
+        .allergy-severity.severe {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--danger-color);
+        }
+
+        .allergy-details {
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .allergy-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: var(--small-size);
+            color: var(--text-muted);
+        }
+
+        .allergy-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+        }
+
+        .allergy-action-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .allergy-action-btn:hover {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .add-allergy {
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-sm);
+            padding: var(--spacing-md);
+            border: 2px dashed var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            height: 100%;
+        }
+
+        .add-allergy:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(139, 90, 43, 0.05);
+        }
+
+        .add-allergy i {
+            font-size: 2rem;
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .add-allergy p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: var(--small-size);
+            text-align: center;
+        }
+
+        /* Document Viewer Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .modal-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            background-color: var(--background-white);
+            border-radius: var(--border-radius-md);
+            box-shadow: var(--shadow-lg);
+            animation: zoomIn 0.3s ease;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--spacing-md);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-title {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .modal-close {
+            width: 30px;
+            height: 30px;
+            border-radius: var(--border-radius-circle);
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .modal-close:hover {
+            background-color: var(--danger-color);
+            color: var(--text-light);
+        }
+
+        .modal-body {
+            padding: var(--spacing-md);
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: var(--spacing-md);
+            padding: var(--spacing-md);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .document-viewer {
+            width: 100%;
+            height: 60vh;
+            background-color: var(--background-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .document-viewer img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .document-viewer iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Upload Modal */
+        .upload-form {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--spacing-md);
+        }
+
+        .upload-dropzone {
+            height: 200px;
+            border: 2px dashed var(--border-color);
+            border-radius: var(--border-radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .upload-dropzone:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(139, 90, 43, 0.05);
+        }
+
+        .upload-dropzone i {
+            font-size: 3rem;
+            color: var(--text-muted);
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .upload-dropzone p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: var(--small-size);
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--spacing-xs);
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+            color: var(--text-dark);
+            transition: all var(--transition-fast);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(139, 90, 43, 0.2);
+            outline: none;
+        }
+
+        /* Responsive styles */
+        @media (max-width: 992px) {
+            .health-main {
+                margin-left: 0;
+            }
+
+            .health-sidebar {
+                display: none;
+                position: fixed;
+                top: 80px;
+                left: 0;
+                width: 280px;
+                z-index: 100;
+                box-shadow: var(--shadow-md);
+            }
+
+            .health-sidebar.active {
+                display: block;
+            }
+
+            .health-header {
+                position: relative;
+            }
+
+            .sidebar-toggle {
+                display: block;
+                position: absolute;
+                left: 0;
+                top: 50%;
+                transform: translateY(-50%);
+                width: 40px;
+                height: 40px;
+                border-radius: var(--border-radius-circle);
+                background-color: var(--background-light);
+                color: var(--text-dark);
+                border: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                transition: all var(--transition-fast);
+            }
+
+            .sidebar-toggle:hover {
+                background-color: var(--primary-color);
+                color: var(--text-light);
+            }
+
+            .health-title {
+                margin-left: 50px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .health-tabs {
+                overflow-x: auto;
+                white-space: nowrap;
+                padding-bottom: var(--spacing-xs);
+            }
+
+            .health-tab {
+                padding: var(--spacing-sm) var(--spacing-md);
+            }
+
+            .records-grid,
+            .documents-grid,
+            .allergies-list {
+                grid-template-columns: 1fr;
+            }
+
+            .vaccinations-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .progress-steps {
+                overflow-x: auto;
+                padding-bottom: var(--spacing-md);
+            }
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="navbar-logo">FurShield</a>
+            <div class="navbar-menu">
+                <a href="index.html" class="navbar-link">Home</a>
+                <a href="dashboard-owner.html" class="navbar-link">Dashboard</a>
+                <a href="pet-profile.html" class="navbar-link">Pet Profiles</a>
+                <a href="health-records.html" class="navbar-link active">Health Records</a>
+                <a href="appointments.html" class="navbar-link">Appointments</a>
+                <a href="shop.html" class="navbar-link">Shop</a>
+                <a href="care-tips.html" class="navbar-link">Care Tips</a>
+            </div>
+            <div class="navbar-actions">
+                <div class="dropdown">
+                    <button class="btn btn-outline dropdown-toggle">
+                        <img src="https://via.placeholder.com/30" alt="User Avatar" class="avatar-xs">
+                        <span>John Doe</span>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a href="profile.html" class="dropdown-item">
+                            <i class="fas fa-user"></i> My Profile
+                        </a>
+                        <a href="settings.html" class="dropdown-item">
+                            <i class="fas fa-cog"></i> Settings
+                        </a>
+                        <a href="index.html" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+                <button class="navbar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Health Records Content -->
+    <div class="health-records-container">
+        <!-- Sidebar with Pet Selector and Navigation -->
+        <aside class="health-sidebar">
+            <div class="pet-selector">
+                <label class="pet-selector-label">Select Pet</label>
+                <select class="pet-selector-dropdown">
+                    <option>Buddy (Golden Retriever)</option>
+                    <option>Max (German Shepherd)</option>
+                    <option>Luna (Siamese Cat)</option>
+                </select>
+            </div>
+            
+            <div class="health-summary">
+                <h3 class="health-summary-title">Health Summary</h3>
+                <div class="health-summary-stats">
+                    <div class="health-stat">
+                        <p class="health-stat-value">5</p>
+                        <p class="health-stat-label">Vaccinations</p>
+                    </div>
+                    <div class="health-stat">
+                        <p class="health-stat-value">2</p>
+                        <p class="health-stat-label">Allergies</p>
+                    </div>
+                    <div class="health-stat">
+                        <p class="health-stat-value">8</p>
+                        <p class="health-stat-label">Records</p>
+                    </div>
+                    <div class="health-stat">
+                        <p class="health-stat-value">12</p>
+                        <p class="health-stat-label">Documents</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Allergies Tab -->
+            <div class="tab-content" id="allergies">
+                <div class="allergies-list">
+                    <!-- Allergy Card 1 -->
+                    <div class="allergy-card">
+                        <div class="allergy-header">
+                            <h3 class="allergy-title">Chicken Protein</h3>
+                            <span class="allergy-severity severe">
+                                <i class="fas fa-exclamation-triangle"></i> Severe
+                            </span>
+                        </div>
+                        <div class="allergy-details">
+                            <p>Causes skin irritation, itching, and digestive issues. Avoid all chicken-based foods and treats.</p>
+                        </div>
+                        <div class="allergy-meta">
+                            <span>Diagnosed: Jan 10, 2022</span>
+                            <div class="allergy-actions">
+                                <button class="allergy-action-btn">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="allergy-action-btn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Allergy Card 2 -->
+                    <div class="allergy-card">
+                        <div class="allergy-header">
+                            <h3 class="allergy-title">Grass Pollen</h3>
+                            <span class="allergy-severity mild">
+                                <i class="fas fa-info-circle"></i> Mild
+                            </span>
+                        </div>
+                        <div class="allergy-details">
+                            <p>Seasonal allergy causing mild itching and sneezing during spring and summer months. Wipe paws after walks.</p>
+                        </div>
+                        <div class="allergy-meta">
+                            <span>Diagnosed: Apr 5, 2022</span>
+                            <div class="allergy-actions">
+                                <button class="allergy-action-btn">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="allergy-action-btn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Add New Allergy -->
+                    <div class="add-allergy">
+                        <i class="fas fa-plus-circle"></i>
+                        <p>Add New Allergy</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Medications Tab -->
+            <div class="tab-content" id="medications">
+                <table class="vaccinations-table">
+                    <thead>
+                        <tr>
+                            <th>Medication</th>
+                            <th>Dosage</th>
+                            <th>Frequency</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Heartgard Plus</td>
+                            <td>1 chewable tablet</td>
+                            <td>Monthly</td>
+                            <td>Jan 1, 2023</td>
+                            <td>Ongoing</td>
+                            <td>
+                                <span class="vaccination-status completed">
+                                    <i class="fas fa-check-circle"></i> Active
+                                </span>
+                            </td>
+                            <td>
+                                <div class="vaccination-actions">
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>NexGard</td>
+                            <td>1 chewable tablet</td>
+                            <td>Monthly</td>
+                            <td>Jan 1, 2023</td>
+                            <td>Ongoing</td>
+                            <td>
+                                <span class="vaccination-status completed">
+                                    <i class="fas fa-check-circle"></i> Active
+                                </span>
+                            </td>
+                            <td>
+                                <div class="vaccination-actions">
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Otibiotic Ointment</td>
+                            <td>2 drops</td>
+                            <td>Twice daily</td>
+                            <td>Nov 12, 2022</td>
+                            <td>Nov 19, 2022</td>
+                            <td>
+                                <span class="vaccination-status completed">
+                                    <i class="fas fa-check-circle"></i> Completed
+                                </span>
+                            </td>
+                            <td>
+                                <div class="vaccination-actions">
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <button class="btn btn-primary" style="margin-top: var(--spacing-lg);">
+                    <i class="fas fa-plus"></i> Add Medication
+                </button>
+            </div>
+            
+            </main>
+    </div>
+    
+    <!-- Document Viewer Modal -->
+    <div class="modal" id="documentViewerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Vaccination Certificate</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="document-viewer">
+                    <iframe src="about:blank" title="Document Viewer"></iframe>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline">
+                    <i class="fas fa-download"></i> Download
+                </button>
+                <button class="btn btn-primary">
+                    <i class="fas fa-print"></i> Print
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upload Document Modal -->
+    <div class="modal" id="uploadDocumentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Upload Document</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="upload-form">
+                    <div class="upload-dropzone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag and drop files here or click to browse</p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Document Title</label>
+                        <input type="text" class="form-control" placeholder="Enter document title">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Document Type</label>
+                        <select class="form-control">
+                            <option>Vaccination Certificate</option>
+                            <option>Lab Report</option>
+                            <option>X-Ray</option>
+                            <option>Prescription</option>
+                            <option>Surgery Report</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" rows="3" placeholder="Add any additional notes"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline modal-close">Cancel</button>
+                <button class="btn btn-primary">Upload</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Add Record Modal -->
+    <div class="modal" id="addRecordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add Health Record</h3>
+                <button class="modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form class="upload-form">
+                    <div class="form-group">
+                        <label class="form-label">Record Type</label>
+                        <select class="form-control" id="recordTypeSelect">
+                            <option value="checkup">Routine Checkup</option>
+                            <option value="vaccination">Vaccination</option>
+                            <option value="treatment">Treatment</option>
+                            <option value="surgery">Surgery</option>
+                            <option value="medication">Medication</option>
+                            <option value="lab">Lab Test</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" class="form-control" placeholder="Enter record title">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Provider</label>
+                        <input type="text" class="form-control" placeholder="Enter veterinarian or clinic name">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" rows="3" placeholder="Enter record details"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Attach Documents</label>
+                        <input type="file" class="form-control" multiple>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline modal-close">Cancel</button>
+                <button class="btn btn-primary">Save Record</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/animations.js"></script>
+    <script>
+        // Tab Switching
+        document.querySelectorAll('.health-nav-link').forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Remove active class from all tabs and content
+                document.querySelectorAll('.health-nav-link').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                this.classList.add('active');
+                document.getElementById(this.dataset.tab).classList.add('active');
+            });
+        });
+        
+        // Mobile Sidebar Toggle
+        document.querySelector('.sidebar-toggle').addEventListener('click', function() {
+            document.querySelector('.health-sidebar').classList.toggle('active');
+        });
+        
+        // Modal Functionality
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+        
+        // Close modals when clicking close button or outside the modal
+        document.querySelectorAll('.modal-close').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const modal = this.closest('.modal');
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            });
+        });
+        
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+        
+        // Open document viewer when clicking on document
+        document.querySelectorAll('.document-action, .timeline-attachment').forEach(item => {
+            item.addEventListener('click', function() {
+                openModal('documentViewerModal');
+            });
+        });
+        
+        // Open upload modal
+        document.getElementById('uploadDocumentBtn').addEventListener('click', function() {
+            openModal('uploadDocumentModal');
+        });
+        
+        // Open add record modal
+        document.getElementById('addRecordBtn').addEventListener('click', function() {
+            openModal('addRecordModal');
+        });
+        
+        // Document upload functionality
+        const dropzone = document.querySelector('.upload-dropzone');
+        
+        if (dropzone) {
+            dropzone.addEventListener('click', function() {
+                const fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.multiple = true;
+                fileInput.click();
+                
+                fileInput.addEventListener('change', function() {
+                    if (this.files.length) {
+                        // Handle file upload (demo only)
+                        const fileNames = Array.from(this.files).map(file => file.name).join(', ');
+                        dropzone.innerHTML = `<i class="fas fa-check"></i><p>${fileNames}</p>`;
+                    }
+                });
+            });
+            
+            // Drag and drop functionality
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropzone.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropzone.classList.add('highlight');
+            }
+            
+            function unhighlight() {
+                dropzone.classList.remove('highlight');
+            }
+            
+            dropzone.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                
+                if (files.length) {
+                    // Handle file upload (demo only)
+                    const fileNames = Array.from(files).map(file => file.name).join(', ');
+                    dropzone.innerHTML = `<i class="fas fa-check"></i><p>${fileNames}</p>`;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
+                <ul class="health-nav-list">
+                    <li class="health-nav-item">
+                        <a href="#" class="health-nav-link active" data-tab="timeline">
+                            <i class="fas fa-history"></i> Timeline
+                        </a>
+                    </li>
+                    <li class="health-nav-item">
+                        <a href="#" class="health-nav-link" data-tab="records">
+                            <i class="fas fa-clipboard-list"></i> Records
+                        </a>
+                    </li>
+                    <li class="health-nav-item">
+                        <a href="#" class="health-nav-link" data-tab="documents">
+                            <i class="fas fa-file-medical"></i> Documents
+                        </a>
+                    </li>
+                    <li class="health-nav-item">
+                        <a href="#" class="health-nav-link" data-tab="vaccinations">
+                            <i class="fas fa-syringe"></i> Vaccinations
+                        </a>
+                    </li>
+                    <li class="health-nav-item">
+                        <a href="#" class="health-nav-link" data-tab="allergies">
+                            <i class="fas fa-allergies"></i> Allergies
+                        </a>
+                    </li>
+                    <li class="health-nav-item">
+                        <a href="#" class="health-nav-link" data-tab="medications">
+                            <i class="fas fa-pills"></i> Medications
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="health-main">
+            <div class="health-header">
+                <button class="sidebar-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="health-title">
+                    <h1>Buddy's Health Records</h1>
+                    <p>Manage your pet's health information and documents</p>
+                </div>
+                <div class="health-actions">
+                    <button class="btn btn-outline" id="uploadDocumentBtn">
+                        <i class="fas fa-upload"></i> Upload
+                    </button>
+                    <button class="btn btn-primary" id="addRecordBtn">
+                        <i class="fas fa-plus"></i> Add Record
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Tab Contents -->
+            
+            <!-- Timeline Tab -->
+            <div class="tab-content active" id="timeline">
+                <div class="timeline">
+                    <!-- Timeline Item 1 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon vaccination">
+                            <i class="fas fa-syringe"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Annual Vaccinations</h3>
+                                <span class="timeline-date">May 15, 2023</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Received annual vaccinations including DHPP, Rabies, and Bordetella. All vaccines administered without complications.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. Sarah Johnson, Central Pet Clinic</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Certificate
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 2 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon checkup">
+                            <i class="fas fa-stethoscope"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Routine Checkup</h3>
+                                <span class="timeline-date">February 3, 2023</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Regular health examination. Weight: 27.5kg. Heart and lung sounds normal. Coat in good condition. Dental health good.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. Michael Chen, Central Pet Clinic</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Report
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 3 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon treatment">
+                            <i class="fas fa-pills"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Ear Infection Treatment</h3>
+                                <span class="timeline-date">November 12, 2022</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Diagnosed with mild ear infection in right ear. Prescribed Otibiotic Ointment, 2 drops twice daily for 7 days. Follow-up scheduled for November 19.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. Sarah Johnson, Central Pet Clinic</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Prescription
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 4 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon surgery">
+                            <i class="fas fa-cut"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Neutering Procedure</h3>
+                                <span class="timeline-date">August 5, 2021</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Routine neutering surgery performed. Procedure went well with no complications. Post-operative care instructions provided. Recovery period: 7-10 days.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. James Wilson, Animal Surgical Center</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Surgery Report
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Timeline Item 5 -->
+                    <div class="timeline-item">
+                        <div class="timeline-icon vaccination">
+                            <i class="fas fa-syringe"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h3 class="timeline-title">Puppy Vaccinations</h3>
+                                <span class="timeline-date">July 15, 2020</span>
+                            </div>
+                            <div class="timeline-details">
+                                <p>Initial puppy vaccination series completed. Includes DHPP, Rabies, Bordetella, and Leptospirosis. Microchip implanted.</p>
+                            </div>
+                            <div class="timeline-meta">
+                                <span>Dr. Sarah Johnson, Central Pet Clinic</span>
+                                <span class="timeline-attachment">
+                                    <i class="fas fa-paperclip"></i> View Certificate
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Records Tab -->
+            <div class="tab-content" id="records">
+                <div class="records-grid">
+                    <!-- Record Card 1 -->
+                    <div class="record-card">
+                        <div class="record-header">
+                            <div class="record-icon vaccination">
+                                <i class="fas fa-syringe"></i>
+                            </div>
+                            <div>
+                                <h3 class="record-title">Annual Vaccinations</h3>
+                                <p class="record-date">May 15, 2023</p>
+                            </div>
+                        </div>
+                        <div class="record-content">
+                            <p>Received annual vaccinations including DHPP, Rabies, and Bordetella. All vaccines administered without complications.</p>
+                        </div>
+                        <div class="record-footer">
+                            <span class="record-provider">Dr. Sarah Johnson</span>
+                            <div class="record-actions">
+                                <button class="record-action-btn">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="record-action-btn">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="record-action-btn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Record Card 2 -->
+                    <div class="record-card">
+                        <div class="record-header">
+                            <div class="record-icon checkup">
+                                <i class="fas fa-stethoscope"></i>
+                            </div>
+                            <div>
+                                <h3 class="record-title">Routine Checkup</h3>
+                                <p class="record-date">February 3, 2023</p>
+                            </div>
+                        </div>
+                        <div class="record-content">
+                            <p>Regular health examination. Weight: 27.5kg. Heart and lung sounds normal. Coat in good condition. Dental health good.</p>
+                        </div>
+                        <div class="record-footer">
+                            <span class="record-provider">Dr. Michael Chen</span>
+                            <div class="record-actions">
+                                <button class="record-action-btn">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="record-action-btn">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="record-action-btn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Record Card 3 -->
+                    <div class="record-card">
+                        <div class="record-header">
+                            <div class="record-icon treatment">
+                                <i class="fas fa-pills"></i>
+                            </div>
+                            <div>
+                                <h3 class="record-title">Ear Infection Treatment</h3>
+                                <p class="record-date">November 12, 2022</p>
+                            </div>
+                        </div>
+                        <div class="record-content">
+                            <p>Diagnosed with mild ear infection in right ear. Prescribed Otibiotic Ointment, 2 drops twice daily for 7 days.</p>
+                        </div>
+                        <div class="record-footer">
+                            <span class="record-provider">Dr. Sarah Johnson</span>
+                            <div class="record-actions">
+                                <button class="record-action-btn">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="record-action-btn">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="record-action-btn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Record Card 4 -->
+                    <div class="record-card">
+                        <div class="record-header">
+                            <div class="record-icon surgery">
+                                <i class="fas fa-cut"></i>
+                            </div>
+                            <div>
+                                <h3 class="record-title">Neutering Procedure</h3>
+                                <p class="record-date">August 5, 2021</p>
+                            </div>
+                        </div>
+                        <div class="record-content">
+                            <p>Routine neutering surgery performed. Procedure went well with no complications. Post-operative care instructions provided.</p>
+                        </div>
+                        <div class="record-footer">
+                            <span class="record-provider">Dr. James Wilson</span>
+                            <div class="record-actions">
+                                <button class="record-action-btn">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="record-action-btn">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="record-action-btn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Documents Tab -->
+            <div class="tab-content" id="documents">
+                <div class="documents-header">
+                    <div class="documents-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search documents...">
+                    </div>
+                </div>
+                
+                <div class="documents-filters">
+                    <div class="documents-filter active">All</div>
+                    <div class="documents-filter">Vaccinations</div>
+                    <div class="documents-filter">Lab Reports</div>
+                    <div class="documents-filter">X-Rays</div>
+                    <div class="documents-filter">Prescriptions</div>
+                    <div class="documents-filter">Certificates</div>
+                </div>
+                
+                <div class="documents-grid">
+                    <!-- Document Upload -->
+                    <div class="document-card">
+                        <div class="document-upload">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Upload New Document</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Document Card 1 -->
+                    <div class="document-card">
+                        <div class="document-preview">
+                            <i class="fas fa-file-pdf"></i>
+                            <span class="document-type-badge pdf">PDF</span>
+                        </div>
+                        <div class="document-info">
+                            <h3 class="document-title">Vaccination Certificate</h3>
+                            <div class="document-meta">
+                                <span>May 15, 2023</span>
+                                <span>1.2 MB</span>
+                            </div>
+                        </div>
+                        <div class="document-actions">
+                            <span class="document-action">
+                                <i class="fas fa-eye"></i> View
+                            </span>
+                            <span class="document-action">
+                                <i class="fas fa-download"></i> Download
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Document Card 2 -->
+                    <div class="document-card">
+                        <div class="document-preview">
+                            <img src="https://via.placeholder.com/300" alt="X-Ray">
+                            <span class="document-type-badge image">IMAGE</span>
+                        </div>
+                        <div class="document-info">
+                            <h3 class="document-title">Hip X-Ray</h3>
+                            <div class="document-meta">
+                                <span>Feb 3, 2023</span>
+                                <span>3.5 MB</span>
+                            </div>
+                        </div>
+                        <div class="document-actions">
+                            <span class="document-action">
+                                <i class="fas fa-eye"></i> View
+                            </span>
+                            <span class="document-action">
+                                <i class="fas fa-download"></i> Download
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Document Card 3 -->
+                    <div class="document-card">
+                        <div class="document-preview">
+                            <i class="fas fa-file-medical-alt"></i>
+                            <span class="document-type-badge doc">DOC</span>
+                        </div>
+                        <div class="document-info">
+                            <h3 class="document-title">Lab Results</h3>
+                            <div class="document-meta">
+                                <span>Feb 3, 2023</span>
+                                <span>0.8 MB</span>
+                            </div>
+                        </div>
+                        <div class="document-actions">
+                            <span class="document-action">
+                                <i class="fas fa-eye"></i> View
+                            </span>
+                            <span class="document-action">
+                                <i class="fas fa-download"></i> Download
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Document Card 4 -->
+                    <div class="document-card">
+                        <div class="document-preview">
+                            <i class="fas fa-file-prescription"></i>
+                            <span class="document-type-badge pdf">PDF</span>
+                        </div>
+                        <div class="document-info">
+                            <h3 class="document-title">Ear Infection Prescription</h3>
+                            <div class="document-meta">
+                                <span>Nov 12, 2022</span>
+                                <span>0.5 MB</span>
+                            </div>
+                        </div>
+                        <div class="document-actions">
+                            <span class="document-action">
+                                <i class="fas fa-eye"></i> View
+                            </span>
+                            <span class="document-action">
+                                <i class="fas fa-download"></i> Download
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Document Card 5 -->
+                    <div class="document-card">
+                        <div class="document-preview">
+                            <i class="fas fa-file-medical"></i>
+                            <span class="document-type-badge pdf">PDF</span>
+                        </div>
+                        <div class="document-info">
+                            <h3 class="document-title">Surgery Report</h3>
+                            <div class="document-meta">
+                                <span>Aug 5, 2021</span>
+                                <span>1.8 MB</span>
+                            </div>
+                        </div>
+                        <div class="document-actions">
+                            <span class="document-action">
+                                <i class="fas fa-eye"></i> View
+                            </span>
+                            <span class="document-action">
+                                <i class="fas fa-download"></i> Download
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vaccinations Tab -->
+            <div class="tab-content" id="vaccinations">
+                <table class="vaccinations-table">
+                    <thead>
+                        <tr>
+                            <th>Vaccination</th>
+                            <th>Date</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Provider</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DHPP (Distemper, Hepatitis, Parainfluenza, Parvovirus)</td>
+                            <td>May 15, 2023</td>
+                            <td>May 15, 2024</td>
+                            <td>
+                                <span class="vaccination-status completed">
+                                    <i class="fas fa-check-circle"></i> Completed
+                                </span>
+                            </td>
+                            <td>Dr. Sarah Johnson</td>
+                            <td>
+                                <div class="vaccination-actions">
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Rabies</td>
+                            <td>May 15, 2023</td>
+                            <td>May 15, 2025</td>
+                            <td>
+                                <span class="vaccination-status completed">
+                                    <i class="fas fa-check-circle"></i> Completed
+                                </span>
+                            </td>
+                            <td>Dr. Sarah Johnson</td>
+                            <td>
+                                <div class="vaccination-actions">
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Bordetella (Kennel Cough)</td>
+                            <td>May 15, 2023</td>
+                            <td>November 15, 2023</td>
+                            <td>
+                                <span class="vaccination-status upcoming">
+                                    <i class="fas fa-clock"></i> Upcoming
+                                </span>
+                            </td>
+                            <td>Dr. Sarah Johnson</td>
+                            <td>
+                                <div class="vaccination-actions">
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Leptospirosis</td>
+                            <td>July 15, 2022</td>
+                            <td>July 15, 2023</td>
+                            <td>
+                                <span class="vaccination-status overdue">
+                                    <i class="fas fa-exclamation-circle"></i> Overdue
+                                </span>
+                            </td>
+                            <td>Dr. Michael Chen</td>
+                            <td>
+                                <div class="vaccination-actions">
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>Lyme Disease</td>
+                            <td>July 15, 2022</td>
+                            <td>July 15, 2023</td>
+                            <td>
+                                <span class="vaccination-status overdue">
+                                    <i class="fas fa-exclamation-circle"></i> Overdue
+                                </span>
+                            </td>
+                            <td>Dr. Michael Chen</td>
+                            <td>
+                                <div class="vaccination-actions">
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="vaccination-action-btn">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="vaccination-progress">
+                    <h3 class="vaccination-progress-title">Vaccination Progress</h3>
+                    <div class="progress-steps">
+                        <div class="progress-step completed">
+                            <div class="progress-step-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="progress-step-label">Puppy Initial</div>
+                        </div>
+                        <div class="progress-step completed">
+                            <div class="progress-step-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="progress-step-label">Puppy Booster</div>
+                        </div>
+                        <div class="progress-step completed">
+                            <div class="progress-step-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="progress-step-label">1 Year</div>
+                        </div>
+                        <div class="progress-step current">
+                            <div class="progress-step-icon">
+                                <i class="fas fa-sync-alt"></i>
+                            </div>
+                            <div class="progress-step-label">2 Year</div>
+                        </div>
+                        <div class="progress-step">
+                            <div class="progress-step-icon">
+                                <i class="fas fa-circle"></i>
+                            </div>
+                            <div class="progress-step-label">3 Year</div>
+                        </div>
+                    </div>
+                </div>
+            </div>

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FurShield - Pet Care Web Application</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">
+                <a href="index.html">FurShield</a>
+            </div>
+            <div class="menu-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="active">Home</a></li>
+                <li class="dropdown">
+                    <a href="#">Services <i class="fas fa-chevron-down"></i></a>
+                    <ul class="dropdown-menu">
+                        <li><a href="appointment-booking.html">Vet Appointments</a></li>
+                        <li><a href="health-records.html">Health Records</a></li>
+                        <li><a href="adoption.html">Adoption</a></li>
+                    </ul>
+                </li>
+                <li><a href="shop.html">Shop</a></li>
+                <li><a href="care-tips.html">Care Tips</a></li>
+                <li><a href="about.html">About Us</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="animated-text">Caring for your <span class="highlight">furry friends</span> has never been easier</h1>
+            <p>Your one-stop platform for pet care, veterinary services, adoption, and more</p>
+            <div class="hero-buttons">
+                <a href="register.html" class="btn btn-primary btn-large">Get Started</a>
+                <a href="#features" class="btn btn-secondary btn-large">Explore Features</a>
+            </div>
+        </div>
+        <div class="hero-image">
+            <img src="https://img.freepik.com/free-vector/cute-pets-illustration_53876-112248.jpg?w=826&t=st=1693324529~exp=1693325129~hmac=7f701b1d0c186b1b7f3caedf2e8c4254f5a0c4d9b5c3b57cad9f66c47d85c186" alt="Happy pets" class="animated-image">
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="section-header">
+            <h2>What We Offer</h2>
+            <p>Comprehensive pet care solutions for every need</p>
+        </div>
+        <div class="features-container">
+            <div class="feature-card" data-aos="fade-up">
+                <div class="feature-icon">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <h3>Pet Profiles</h3>
+                <p>Create detailed profiles for your pets with health records, preferences, and more</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="feature-icon">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <h3>Vet Booking</h3>
+                <p>Schedule appointments with qualified veterinarians in your area</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="feature-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <h3>Adoption</h3>
+                <p>Find your perfect companion from shelters and rescue organizations</p>
+            </div>
+            <div class="feature-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="feature-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+                <h3>Pet Products</h3>
+                <p>Shop quality food, toys, accessories, and more for your beloved pets</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works">
+        <div class="section-header">
+            <h2>How It Works</h2>
+            <p>Simple steps to get started with FurShield</p>
+        </div>
+        <div class="steps-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Create an Account</h3>
+                <p>Register as a pet owner, veterinarian, or shelter</p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Set Up Profiles</h3>
+                <p>Add your pets or services to your dashboard</p>
+            </div>
+            <div class="step-connector"></div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Explore Services</h3>
+                <p>Book appointments, shop, or browse adoption listings</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials">
+        <div class="section-header">
+            <h2>What Our Users Say</h2>
+            <p>Experiences from the FurShield community</p>
+        </div>
+        <div class="testimonials-slider">
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <p>"FurShield has made managing my dog's health records and vet appointments so much easier. I love the reminders for vaccinations!"</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="images/testimonial-1.svg" alt="User">
+                    <div>
+                        <h4>Sarah Johnson</h4>
+                        <p>Pet Owner</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <p>"As a veterinarian, the appointment scheduling system has streamlined my practice. Patient history access is invaluable during consultations."</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="images/testimonial-2.svg" alt="User">
+                    <div>
+                        <h4>Dr. Michael Chen</h4>
+                        <p>Veterinarian</p>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card">
+                <div class="testimonial-content">
+                    <p>"Our shelter has found loving homes for twice as many animals since we started using FurShield's adoption platform."</p>
+                </div>
+                <div class="testimonial-author">
+                    <img src="images/testimonial-3.svg" alt="User">
+                    <div>
+                        <h4>Emma Rodriguez</h4>
+                        <p>Shelter Manager</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="testimonial-dots">
+            <span class="dot active"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="cta-content">
+            <h2>Ready to give your pets the care they deserve?</h2>
+            <p>Join thousands of pet owners, veterinarians, and shelters on FurShield</p>
+            <a href="register.html" class="btn btn-primary btn-large">Join FurShield Today</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-column">
+                <div class="footer-logo">FurShield</div>
+                <p>Your comprehensive pet care platform for healthier, happier pets.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-column">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="about.html">About Us</a></li>
+                    <li><a href="services.html">Services</a></li>
+                    <li><a href="shop.html">Shop</a></li>
+                    <li><a href="contact.html">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Services</h3>
+                <ul>
+                    <li><a href="appointments.html">Vet Appointments</a></li>
+                    <li><a href="health-records.html">Health Records</a></li>
+                    <li><a href="adoption.html">Pet Adoption</a></li>
+                    <li><a href="care-tips.html">Pet Care Tips</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h3>Contact Us</h3>
+                <ul class="contact-info">
+                    <li><i class="fas fa-map-marker-alt"></i> 123 Pet Street, Animal City</li>
+                    <li><i class="fas fa-phone"></i> (123) 456-7890</li>
+                    <li><i class="fas fa-envelope"></i> info@furshield.com</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2023 FurShield. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Notification Component -->
+    <div class="notification" id="notification">
+        <div class="notification-content">
+            <i class="notification-icon"></i>
+            <div class="notification-message"></div>
+        </div>
+        <button class="notification-close">&times;</button>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/main.js"></script>
+    <script src="js/animations.js"></script>
+</body>
+</html>
